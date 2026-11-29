@@ -640,7 +640,7 @@ $$
 $$
 H_1:p\neq 0,5
 $$
-,gdzie p oznacza prawdopodobieństwo hospitalizacji w wyniku próby samobójczej.
+gdzie p oznacza prawdopodobieństwo hospitalizacji w wyniku próby samobójczej.
 
 Do weryfikacji hipotez zastosowano dokładny test dwumianowy (dwustronny) na poziomie istotności $\alpha = 0.05$. Przyjęcie hipotezy zerowej jako punktu odniesienia pozwala sprawdzić, czy częstość hospitalizacji istotnie odbiega od połowy wszystkich odnotowanych przypadków (bo czemu by nie).
 
@@ -667,9 +667,10 @@ $$
 $$
 H_1:p_K\neq p_M
 $$
-,gdzie $p_K$ -- prawdopodobieństwo zgonu wśród kobiet oraz $p_M$ - prawdopodobieństwo zgonu wśród mężczyzn.
 
-Do weryfikacji hipotez zastosowano asymptotyczny test równości dwóch proporcji, oparty na statystyce $U$ o rozkładzie asymptotycznie normalnym standardowym przy prawdziwości hipotezy zerowej. Test przeprowadzono na poziomie istotności $\alpha = 0.05$.
+gdzie $p_K$ -- prawdopodobieństwo zgonu wśród kobiet oraz $p_M$ - prawdopodobieństwo zgonu wśród mężczyzn.
+
+Do weryfikacji hipotez zastosowano asymptotyczny test równości dwóch proporcji, oparty na statystyce o rozkładzie asymptotycznie chi-kwadrat z jednym stopniem swobody przy prawdziwości hipotezy zerowej. Test przeprowadzono na poziomie istotności $\alpha = 0.05$.
 
 ```{r}
 xK <- sum(SuicideChina$Zgon[SuicideChina$Plec == "kobieta"] == 1)
@@ -684,12 +685,9 @@ test <- prop.test(
   alternative = "two.sided",
   correct = FALSE
 )
-
-test
 ```
 
-Wartość p-value jest mniejsza niż 0,001, a więc jest niższa od przyjętego poziomu istotności $\alpha=0,05$. W związku z tym odrzucamy hipotezę zerową na rzecz hipotezy alternatywnej. Oznacza to, że istnieją statystycznie istotne podstawy do stwierdzenia, że prawdopodobieństwo zgonu różni się między kobietami a mężczyznami.
-
+Wartość realizacji statystyki chi-kwadrat wynosi 23,337. Przy poziomie istotności $\alpha = 0.05$ i jednym stopniu swobody wartość krytyczna rozkładu chi-kwadrat wynosi 3,841. Ponieważ wartość statystyki testowej jest większa od wartości krytycznej, odrzucamy hipotezę zerową na rzecz hipotezy alternatywnej. Oznacza to, że badane proporcje różnią się istotnie statystycznie. Dodatknowo wartość p-value jest mniejsza niż 0,001, a więc jest niższa od przyjętego poziomu istotności $\alpha=0,05$. W związku z tym istnija podstawy do odrzucenia hipotezy zerową na rzecz hipotezy alternatywnej. Oznacza to, że istnieją statystycznie istotne podstawy do stwierdzenia, że prawdopodobieństwo zgonu różni się między kobietami a mężczyznami.
 
 \newpage
 # Lista 4
@@ -698,50 +696,56 @@ Lista polega na napisaniu funkcji realizującej test Cressie’a-Reada, a nastę
 
 ## Zadanie 1
 
-Zadanie polega na  napisaniu funkcji, która przyjmuje macierz tabeli kontyngencji oraz parametr $\lambda$, a następnie oblicza statystykę testową $I^\lambda$ i wartość p-value.
+Zadanie polega na  napisaniu funkcji, która przyjmuje macierz tabeli kontyngencji oraz parametr $\lambda$, a następnie oblicza statystykę testową $I^\lambda$ i odpowiadającą jej wartość p-value. Ponieważ w części raportowej nie powinny znajdować się fragmenty kodu, a istotą zadania jest jego implementacja, kod funkcji zamieszczono w Dodatku A na końcu raportu.
 
-```{r echo=TRUE}
-
-test_creesie_reed <- function(tabela, lambda = 2/3){
-  
+```{r}
+test_creesie_reed <- function(tabela, lambda = 2 / 3) {
   R <- nrow(tabela)
   C <- ncol(tabela)
   n <- sum(tabela)
-
+  
   E <- outer(rowSums(tabela), colSums(tabela)) / n
   
-  if (lambda == 0){
-    statystyka_I <-  2*sum(tabela * log(tabela / E))
+  if (lambda == 0) {
+    statystyka_I <-  2 * sum(tabela * log(tabela / E))
     
-  }else if (lambda == -1){
-    statystyka_I <-  2*sum(E * log(E / tabela))
+  } else if (lambda == -1) {
+    statystyka_I <-  2 * sum(E * log(E / tabela))
     
   } else {
-    statystyka_I <- 2/(lambda*(lambda+1)) * sum(tabela * ((tabela/E)^lambda-1))
+    statystyka_I <- 2 / (lambda * (lambda + 1)) * sum(tabela * ((tabela / E)^lambda -
+                                                                  1))
+  }
+  
+  k <- R * C
+  q <- (R - 1) + (C - 1)
+  
+  df <- k - q - 1
+  p_wartosc <- 1 - pchisq(statystyka_I, df = df)
+  
+  return(
+    data.frame(
+      Lambda = lambda,
+      Statystyka_I = round(statystyka_I, 4),
+      Stopnie_swobody = df,
+      p_value = p_wartosc
+    )
+  )
 }
-  
-  k <- R*C
-  q <- (R-1) + (C-1)
-  
-  df <- k-q-1
-  p_wartosc <- 1- pchisq(statystyka_I, df = df)
-  
-  return(data.frame(
-    Lambda = lambda,
-    Statystyka_I = round(statystyka_I, 4),
-    Stopnie_swobody = df,
-    p_value = p_wartosc
-  ))
-}
-
 ```
 
 
 ## Zadanie 2
 
-Zadanie polega na weryfikacji hipotezy o niezależności dwóch wybranych zmiennych ze zbioru danych. Do weryfikacji wykorzystamy statystykę z rodziny statystyk Cressie'a-Reada $I^{2/3}$ (wartość zaproponowana przez autorów statystyki) oraz wybrano zmienne `Zgon` i `Wykształcenie`.
+Zadanie polega na weryfikacji hipotezy o niezależności dwóch wybranych zmiennych ze zbioru danych. Wybrano zmienne `Zgon` oraz `Wyksztalcenie`.
 
-Weryfikujemy hipotezę zerową, na poziomie istotności $\alpha=0,05$ że prawdopodobieństwo zgonu jest takie samo w każdej grupie, niezależnie od poziomu wykształcenia.
+Do weryfikacji hipotezy wykorzystamy statystykę $I^{2/3}$, należącą do rodziny statystyk Cressiego–Reada. Wartość parametru $\lambda = 2/3$ została zasugerowana przez autorów tej rodziny statystyk jako zalecana przy weryfikacji hipotez o niezależności.
+
+Weryfikujemy następujące hipotezy na poziomie istotności $\alpha = 0,05$:
+
+$H_0$: Zmienne `Zgon` i `Wyksztalcenie` są niezależne.
+
+$H_1$: Zmienne `Zgon` i `Wyksztalcenie` nie są niezależne.
 
 ```{r, warning=FALSE}
 tabela_zgon_wyksztalcenie <- table(SuicideChina$Zgon, SuicideChina$Wyksztalcenie, dnn = c('Zgon', 'Wykształcenie'))
@@ -751,14 +755,13 @@ kable(tabela_zgon_wyksztalcenie, row.names = TRUE, caption = "Liczności wyniku 
   add_header_above(c("Zgon" = 1, "Wykształcenie" = ncol(tabela_zgon_wyksztalcenie)))
 ```
 
-
 ```{r, warning=FALSE}
 wynik_testu_CR <- test_creesie_reed(tabela_zgon_wyksztalcenie, lambda = 2/3)
-wynik_testu_CR_p_value <- round(wynik_testu_CR$p_value,4)
+
+# wynik_testu_CR_p_value <- round(wynik_testu_CR$p_value,4)
 ```
 
-Wartość p-value jest mniejsza niż 0,001, więc jest niższa od przyjętego poziomu istotności $\alpha=0,05$. Zatem odrzucamy hipotezę zerową na rzecz hipotezy alternatywnej. Oznacza to, że istnieją statystycznie istotne podstawy do stwierdzenia, że prawdopodobieństwo zgonu różni się w poszczególnych grupach o różnym poziomie wykształcenia.
-
+Wartość p-value jest mniejsza niż $0,001$, więc jest niższa od przyjętego poziomu istotności $\alpha=0,05$. Oznacza to że istnieją statystycznie istotne podstawy do stwierdzenia że zmienne `Zgon` i `Wyksztalcenie` nie są niezależne, czyli prawdopodobieństwo zgonu różni się w zależności od poziomu wykształcenia.
 
 \newpage
 # Lista 5
@@ -1177,5 +1180,43 @@ Zadanie polega na wyborze dwóch zmiennych z analizowanego zbioru danych i wyzna
 
 Zadanie polega na wyborze dwóch zmiennych ze zbioru danych, z których każda przyjmuje więcej niż trzy kategorie, oraz przeprowadzeniu dla nich analizy korespondencji.
 
+\newpage
 
+# Dodatek A - test Cressie'a Reada.
+
+```{r, eval=FALSE, echo=TRUE}
+test_creesie_reed <- function(tabela, lambda = 2 / 3) {
+  R <- nrow(tabela)
+  C <- ncol(tabela)
+  n <- sum(tabela)
+  
+  E <- outer(rowSums(tabela), colSums(tabela)) / n
+  
+  if (lambda == 0) {
+    statystyka_I <-  2 * sum(tabela * log(tabela / E))
+    
+  } else if (lambda == -1) {
+    statystyka_I <-  2 * sum(E * log(E / tabela))
+    
+  } else {
+    statystyka_I <- 2 / (lambda * (lambda + 1)) * sum(tabela * ((tabela / E)^lambda -
+                                                                  1))
+  }
+  
+  k <- R * C
+  q <- (R - 1) + (C - 1)
+  
+  df <- k - q - 1
+  p_wartosc <- 1 - pchisq(statystyka_I, df = df)
+  
+  return(
+    data.frame(
+      Lambda = lambda,
+      Statystyka_I = round(statystyka_I, 4),
+      Stopnie_swobody = df,
+      p_value = p_wartosc
+    )
+  )
+}
+```
 
