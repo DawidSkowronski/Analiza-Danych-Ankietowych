@@ -698,6 +698,8 @@ Lista polega na napisaniu funkcji realizującej test Cressie’a-Reada, a nastę
 
 Zadanie polega na  napisaniu funkcji, która przyjmuje macierz tabeli kontyngencji oraz parametr $\lambda$, a następnie oblicza statystykę testową $I^\lambda$ i odpowiadającą jej wartość p-value. Ponieważ w części raportowej nie powinny znajdować się fragmenty kodu, a istotą zadania jest jego implementacja, kod funkcji zamieszczono w Dodatku A na końcu raportu.
 
+Wartość statystyki dla $\lambda = 1$ została obliczona przez jednego z autorów podczas zajęć laboratoryjnych na tablicy. Natomiast dla $\lambda = 0$ wyznaczono granicę statystyki przy $\lambda \to 0$. Korzystając z reguły de L'Hospitala, otrzymujemy statystykę $G^2$, znaną jako statystyka testu ilorazu wiarygodności.
+
 ```{r}
 test_creesie_reed <- function(tabela, lambda = 2 / 3) {
   R <- nrow(tabela)
@@ -734,7 +736,6 @@ test_creesie_reed <- function(tabela, lambda = 2 / 3) {
 }
 ```
 
-
 ## Zadanie 2
 
 Zadanie polega na weryfikacji hipotezy o niezależności dwóch wybranych zmiennych ze zbioru danych. Wybrano zmienne `Zgon` oraz `Wyksztalcenie`.
@@ -770,74 +771,89 @@ Lista polega na analizie zależności między trzema zmiennymi za pomocą parado
 
 ## Zadanie 1
 
-Zadanie polega na sprawdzeniu, czy dla wybranych trzech zmiennych zachodzi paradoks Simpsona. Wybrano zmienne `Zgon`, `Płeć` i `Wykształcenie`. W przypadku poziomu wykształcenia połączono sąsiednie kategorie odpowiedzi. Kategorię "niepiśmienny" i "podstawowe" połączono w kategorię "niskie", natomiast "średnie" i "wyższe" połączono w kategorię "wysokie". Następnie przeanalizowano częstości i wykonano odpowiedni test statystyczny.
+Zadanie polega na sprawdzeniu, czy dla wybranych trzech zmiennych zachodzi paradoks Simpsona. 
 
-Do weryfikacji hipotez zastosowano asymptotyczny test równości dwóch proporcji, oparty na statystyce $U$ o rozkładzie asymptotycznie normalnym standardowym przy prawdziwości hipotezy zerowej. Test przeprowadzono na poziomie istotności $\alpha = 0.05$.
+Wybrano zmienne `Zgon`, `Plec` i `Wyksztalcenie`. W przypadku poziomu wykształcenia połączono sąsiednie kategorie odpowiedzi. Kategorię `niepiśmienny` i `podstawowe` połączono w kategorię `niskie`, natomiast `średnie` i `wyższe` połączono w kategorię `wysokie`. 
+
+Tak zagregowaną zmienną `Wyksztalcenie` przyjęto do analiz również we wszystkich kolejnych zadaniach z listy.
 
 ```{r}
-
 dane_lista5 <- SuicideChina
 
 # Łączymy niepiśmienny + podstawowe i średnie + wyższe
 # Tworzymy nową zmienną w danych
-dane_lista5$Wyksztalcenie_zgrupowane <- ifelse(
-  dane_lista5$Wyksztalcenie%in% c('niepiśmienny', 'podstawowe'),
-  'niskie',
-  'wysokie')
+dane_lista5$Wyksztalcenie_zgrupowane <- ifelse(dane_lista5$Wyksztalcenie %in%
+                                                 c('niepiśmienny', 'podstawowe'),
+                                               'niskie',
+                                               'wysokie')
 
 # Zamiana na faktor
-dane_lista5$Wyksztalcenie_zgrupowane <- factor(
-  dane_lista5$Wyksztalcenie_zgrupowane, levels = c('niskie','wysokie'))
+dane_lista5$Wyksztalcenie_zgrupowane <- factor(dane_lista5$Wyksztalcenie_zgrupowane,
+                                               levels = c('niskie', 'wysokie'))
 
 
 # Tabela liczności dla cech Zgon i Wykształcenie_zgrupowane
-zgon_edu_zgrupowane <- table(dane_lista5$Zgon,
-                                  dane_lista5$Wyksztalcenie_zgrupowane)
+zgon_edu_zgrupowane <- table(dane_lista5$Zgon, dane_lista5$Wyksztalcenie_zgrupowane)
 
 rownames(zgon_edu_zgrupowane) <-  c('Nie', 'Tak')
 
 # Proporcje zgonów w grupach wykształcenia
 # Szacujemy prawdopodobieństwo zgonu w grupie o niskim poziomie wykształcenia
 # oraz w grupie o wysokim poziomie wykształcenia
-proporcje_zgon_edu_zgrupowane <- prop.table(zgon_edu_zgrupowane, margin =2) # Proporcje w kolumnach
+proporcje_zgon_edu_zgrupowane <- prop.table(zgon_edu_zgrupowane, margin =
+                                              2) # Proporcje w kolumnach
+```
 
 
+```{r}
 # Test o równości prawdopodobieństwa 'sukcesu' (Zgonu) w dwóch grupach różniących się wykształceniem
-test_rownosc_zgon_edu <- prop.test(x = zgon_edu_zgrupowane['Tak',], # liczba 'sukcesów'
-          n = colSums(zgon_edu_zgrupowane), # liczba w danej grupie wykształcenia
-          alternative = 'two.sided', correct = FALSE )
+test_rownosc_zgon_edu <- prop.test(
+  x = zgon_edu_zgrupowane['Tak', ],
+  # liczba 'sukcesów'
+  n = colSums(zgon_edu_zgrupowane),
+  # liczba w danej grupie wykształcenia
+  alternative = 'two.sided',
+  correct = FALSE
+)
 
 p_val_rownosc_zgon_edu <- test_rownosc_zgon_edu$p.val
 # Odrzucamy hipotezę H0 o równości prawdopodobieństwa zgonu w grupach o różnym poziomie wykształcenia
-
 ```
 
+W poniższej tabeli zestawiono liczności i częstości zgonów w grupach wyodrębnionych ze względu na poziom zagregowanej zmiennej `Wyksztalcenie`.
 
 ```{r tab_pop_razem}
-
-t_licznosci_razem <- kable(zgon_edu_zgrupowane, row.names = TRUE) %>%
-  add_header_above(c("Zgon" = 1, "Wykształcenie" = ncol(zgon_edu_zgrupowane)))
-
-t_proporcje_razem <- kable(proporcje_zgon_edu_zgrupowane, row.names = TRUE, digits = 4) %>%
-  add_header_above(c("Zgon" = 1, "Wykształcenie" = ncol(proporcje_zgon_edu_zgrupowane)))
-
-kables(
-  list(t_licznosci_razem, t_proporcje_razem),
-  caption = "Liczności oraz proporcje wyniku próby samobójczej w zależności od poziomu wykształcenia w całej badanej populacji",
-  label = "tab_pop_razem"
+tabela_razem <- cbind(
+  zgon_edu_zgrupowane,
+  proporcje_zgon_edu_zgrupowane
 )
+
+kable(
+  tabela_razem,
+  row.names = TRUE,
+  digits = 4,
+  caption = "Liczności i częstości zgonów w zależności od poziomu wykształcenia",
+  label = "tab_pop_razem"
+) %>%
+  add_header_above(c(
+    "Zgon" = 1,
+    "Liczność" = ncol(zgon_edu_zgrupowane),
+    "Częstość" = ncol(proporcje_zgon_edu_zgrupowane)
+  ))
 ```
 
+Z Tabeli 9. wynika, że odsetek udanych prób samobójczych jest wyższy w grupie osób z niskim poziomem wykształcenia niż w grupie osób z wysokim poziomem wykształcenia.
 
-W tabeli \ref{tab:tab_pop_razem}. zestawiono zarówno liczności, jak i proporcje zgonów w grupach o różnym poziomie wykształcenia. Oszacowanie punktowe prawdopodobieństwa zgonu jest większe w grupie osób o niższym poziomie wykształcenia.
-
-Aby zweryfikować występowanie paradoksu Simpsona w danych, dokonano podziału tabel liczności z uwzględnieniem zmiennej `Płeć` oraz wyznaczono na ich podstawie odpowiednie proporcje i statystyki testowe. 
+W celu sprawdzenia występowania paradoksu Simpsona w analizowanych danych dokonano podziału tabeli kontygencji ze względu na zmienną `Plec`, a następnie obliczono proporcje w poszczególnych grupach.
 
 ```{r}
 # Tabele z uwzględnieniem zmiennej Płeć
 dane_kobiety <- dane_lista5[dane_lista5$Plec=='kobieta',]
 dane_mezczyzni <- dane_lista5[dane_lista5$Plec=='mężczyzna',]
+```
 
+
+```{r}
 # Kobiety
 K_zgon_edukacja <- table(dane_kobiety$Zgon, dane_kobiety$Wyksztalcenie_zgrupowane)
 rownames(K_zgon_edukacja) <-  c('Nie', 'Tak')
@@ -871,90 +887,99 @@ p_val_M <- test_M$p.value
 
 ```
 
+W poniższych tabelach zestawiono liczności oraz częstości zgonów z podziałem ze względu na zagregowaną zmienną `Wyksztalcenie` oraz zmienną `Plec`.
 
 ```{r tab_pop_K}
-t_licznosci_K <- kable(K_zgon_edukacja, row.names = TRUE) %>%
-  add_header_above(c("Zgon" = 1, "Wykształcenie" = ncol(K_zgon_edukacja)))
+tabela_K <- cbind(K_zgon_edukacja, proporcja_K)
 
-t_proporcje_K <- kable(proporcja_K, row.names = TRUE, digits = 4) %>%
-  add_header_above(c("Zgon" = 1, "Wykształcenie" = ncol(proporcja_K)))
-
-kables(
-  list(t_licznosci_K, t_proporcje_K),
-  caption = "Liczności oraz proporcje wyniku próby samobójczej w zależności od poziomu wykształcenia w grupie kobiet",
+kable(
+  tabela_K,
+  row.names = TRUE,
+  digits = 4,
+  caption = "Liczności i częstości zgonów w zależności od poziomu wykształcenia w grupie kobiet",
   label = "tab_pop_K"
-)
+) %>%
+  add_header_above(c(
+    "Zgon" = 1,
+    "Liczność" = ncol(K_zgon_edukacja),
+    "Częstość" = ncol(proporcja_K)
+  ))
 ```
 
+\newpage
 
 ```{r tab_pop_M}
-t_licznosci_M <- kable(M_zgon_edukacja, row.names = TRUE) %>%
-  add_header_above(c("Zgon" = 1, "Wykształcenie" = ncol(M_zgon_edukacja)))
+tabela_M <- cbind(M_zgon_edukacja, proporcja_M)
 
-t_proporcje_M <- kable(proporcja_M, row.names = TRUE, digits = 4) %>%
-  add_header_above(c("Zgon" = 1, "Wykształcenie" = ncol(proporcja_M)))
-
-kables(
-  list(t_licznosci_M, t_proporcje_M),
-  caption = "Liczności oraz proporcje wyniku próby samobójczej w zależności od poziomu wykształcenia w grupie mężczyzn",
+kable(
+  tabela_M,
+  row.names = TRUE,
+  digits = 4,
+  caption = "Liczności i częstości zgonów w zależności od poziomu wykształcenia w grupie mężczyzn",
   label = "tab_pop_M"
-)
+) %>%
+  add_header_above(c(
+    "Zgon" = 1,
+    "Liczność" = ncol(M_zgon_edukacja),
+    "Częstość" = ncol(proporcja_M)
+  ))
 ```
 
-W tabelach \ref{tab:tab_pop_K} oraz \ref{tab:tab_pop_M} zestawiono zarówno liczności, jak i proporcje zgonów w grupach o różnym poziomie wykształcenia z podziałem na płeć. Zarówno w grupie kobiet, jak i w grupie mężczyzn, oszacowane prawdopodobieństwo zgonu pozostaje wyższe wśród osób z niskim wykształceniem.
+Z Tabel 10. i 11. wynika, że zarówno w grupie kobiet, jak i mężczyzn oszacowane prawdopodobieństwo zgonu jest wyższe wśród osób z niskim poziomem wykształcenia niż wśród osób z wysokim poziomem wykształcenia. Oznacza to, że kierunek obserwowanej zależności pozostaje niezmienny niezależnie od płci.
 
+Przyjęto poziom istotności $\alpha = 0,05$. W celu zbadania zależności między poziomem wykształcenia a prawdopodobieństwem zgonu porównano prawdopodobieństwa zgonu w grupach o niskim i wysokim poziomie wykształcenia. Analizę przeprowadzono najpierw dla całej badanej próby, a następnie osobno w grupie kobiet i mężczyzn.
 
-Dla wszystkich trzech analizowanych przypadków test równości dwóch proporcji (`prop.test()`) zwrócił wartości p-value mniejsze od 0,001, czyli znacznie poniżej przyjętego poziomu istotności $\alpha$ = 0,05. Oznacza to, że w każdej z badanych grup odrzucamy hipotezę zerową o równości prawdopodobieństw zgonu - zależność między poziomem wykształcenia a ryzykiem zgonu występuje zarówno w całej grupie, jak i wewnątrz obu podgrup płci.
-
-Na podstawie przeprowadzonej analizy można stwierdzić, że paradoks Simpsona nie występuje. Niezależnie od tego, czy uwzględniamy zmienną `Płeć`, czy analizujemy dane dla całej populacji, kierunek badanej zależności pozostaje identyczny.
-
-W kolejnych zadaniach z listy 5 przyjęto zmienną `Wykształcenie` w zagregowanej formie (podział na "niskie"/"wysokie").
+We wszystkich trzech przypadkach uzyskano wartości p-value mniejsze niż 0,001, czyli niższe od przyjętego poziomu istotności. W związku z tym odrzucono hipotezę zerową o równości porównywanych prawdopodobieństw zgonu.
 
 ## Zadanie 2
 
-Zadanie polega na interpretacji sześciu wskazanych modeli log-liniowych dla trzech zmiennych. Przyjęta kolejność wybranych zmiennych to 1 = `Zgon`, 2 = `Płeć` i 3 = `Wykształcenie`. Należy wyjaśnić, jakie zależności między zmiennymi opisuje każdy z modeli.
+Zadanie polega na interpretacji sześciu wskazanych modeli log-liniowych dla trzech zmiennych. Przyjęta kolejność wybranych zmiennych to 1 = `Zgon`, 2 = `Plec` i 3 = `Wyksztalcenie`. Wyjaśniono jakie zależności między zmiennymi opisuje każdy z modeli.
 
 Interpretacja poszczególnych modeli log-liniowych:
 
-* [1 3] - zgon, płeć i poziom wykształcenia są od siebie niezależne. Zmienne `Zgon` i `Wykształcenie` mają dowolny rozkład, natomiast zmienna `Płeć` ma rozkład równomierny.
+* [1 3] - zgon, płeć i poziom wykształcenia są od siebie niezależne. Zmienne `Zgon` i `Wyksztalcenie` mają dowolny rozkład, natomiast zmienna `Płeć` ma rozkład równomierny.
 
-* [13] - zmienna `Płeć` ma rozkład równomierny oraz jest niezależna od pozostałych zmiennych, natomiast zmienne `Zgon` i `Wykształcenie` są ze sobą powiązane.
+* [13] - zmienna `Plec` ma rozkład równomierny oraz jest niezależna od pozostałych zmiennych, natomiast zmienne `Zgon` i `Wyksztalcenie` mają dowolny rozkład i nie są ze sobą niezależne.
 
-* [1 2 3] - brak jakichkolwiek powiązań między trzema zmiennymi (wszystkie są od siebie niezależne).
+* [1 2 3] - wszystkie zmienne są ze sobą niezależne, oraz mają dowolne rozkłady. Wszystkie zmienne mają dowolne rozkłady.
 
-* [12 3] - zmienna `Wykształcenie` jest niezależna od zmiennej `Zgon` i `Płeć`, ale zmienne `Zgon` i `Płeć` są ze sobą powiązane.
+* [12 3] - zmienna `Wykształcenie` jest niezależna od zmiennej `Zgon` i `Plec`, ale zmienne `Zgon` i `Plel` nie są ze sobą niezależne. Wszystkie zmienne mają dowolne rozkłady.
 
-* [12 13] - `Płeć` i `Wykształcenie` są niezależne przy ustalonej odpowiedzi na `Zgon` (są warunkowo niezależne).
+* [12 13] - `Plec` i `Wyksztalcenie` są niezależne przy ustalonej odpowiedzi na `Zgon` (są warunkowo niezależne). Wszystkie zmienne mają dowolne rozkłady.
 
-* [1 23] - `Zgon` jest niezależny od zmiennej `Płeć` i `Wykształcenie`, ale zmienne `Płeć` i `Wykształcenie` są ze sobą powiązane.
-
+* [1 23] - `Zgon` jest niezależny od zmiennej `Pleć` i `Wyksztalcenie`, ale zmienne `Plel` i `Wyksztalcenie` nie są ze sobą niezależne. Wszystkie zmienne mają dowolne rozkłady.
 
 ## Zadanie 3
 
-Zadanie polega na zweryfikowaniu trzech hipotez dotyczących zależności między zmiennymi `Zgon`, `Płeć` i `Wykształcenie`:
+Zadanie polega na zweryfikowaniu trzech hipotez dotyczących zależności między zmiennymi `Zgon`, `Plec` i `Wyksztalcenie`:
 
 a) Wzajemnej niezależności wszystkich trzech zmiennych.
-b) Niezależności zmiennej `Zgon` od zmiennych `Płeć` i `Wykształcenie`, przy jednoczesnej zależności zmiennej `Płeć` i zmiennej `Wykształcenie`.
-c) Warunkowej niezależności zmiennych `Zgon` i `Płeć` pod warunkiem zmiennej `Wykształcenie`.
+b) Niezależności zmiennej `Zgon` od zmiennych `Plec` i `Wyksztalcenie`, przy jednoczesnej zależności zmiennej `Plec` i zmiennej `Wyksztalcenie`.
+c) Warunkowej niezależności zmiennych `Zgon` i `Plec` pod warunkiem zmiennej `Wyksztalcenie`.
 
-Hipotezy te odpowiadają testowaniu dopasowania modelu $H0$: $\mathcal{M} = \mathcal{M}_0$, gdzie
+Hipotezy te odpowiadają testowaniu dopasowania modelu $H_0$: $\mathcal{M} = \mathcal{M}_0$, gdzie
 
 a) $\mathcal{M}_0$ = [1 2 3],
 b) $\mathcal{M}_0$ = [1 23],
 c) $\mathcal{M}_0$ = [13 23].
 
-W każdym podpunkcie hipotezą alternatywną jest model pełny ($H1$: $\mathcal{M}$ = [123]).
+W każdym podpunkcie hipotezą alternatywną jest model pełny ($H_1$: $\mathcal{M}$ = [123]).
 
-Do wyznaczenia modeli wykorzystano funkcję `loglin()`, natomiast do wyznaczenia wartości p-value użyto statystyki ilorazu wiarogodności $G^2$, która przy prawdziwości $H0$ ma asymptotycznie rozkład $\chi^2_{df}$ z liczbą stopni swobody `df` równą różnicy w liczbie estymowanych parametrów między modelem pełnym a modelem $\mathcal{M}_0$).
+Do wyznaczenia modeli wykorzystano funkcję `loglin()`, natomiast do wyznaczenia wartości p-value użyto statystyki ilorazu wiarogodności $G^2$, która przy prawdziwości $H_0$ ma asymptotycznie rozkład $\chi^2_{df}$ z liczbą stopni swobody `df` równą różnicy w liczbie estymowanych parametrów między modelem pełnym a modelem $\mathcal{M}_0$.
 
 ```{r}
 tab_zgon_plec_edukacja <- table(dane_lista5$Zgon,
-                                     dane_lista5$Plec,
-                                     dane_lista5$Wyksztalcenie_zgrupowane)
+                                dane_lista5$Plec,
+                                dane_lista5$Wyksztalcenie_zgrupowane)
 
 # a) H0: M = [1 2 3]
-model_a_loglin <- loglin(tab_zgon_plec_edukacja, margin = list(1,2,3),
-                         param = TRUE, fit = TRUE, print = FALSE)
+model_a_loglin <- loglin(
+  tab_zgon_plec_edukacja,
+  margin = list(1, 2, 3),
+  param = TRUE,
+  fit = TRUE,
+  print = FALSE
+)
 # param = TRUE - zwrócenie oszacowanych parametrów modelu log-liniowego (lambdy)
 # fit = TRUE - zwrócenie oczekiwanych liczności w komórkach tabeli (przy prawdziwości H0)
 
@@ -963,15 +988,25 @@ a_pval <- 1 - pchisq(model_a_loglin$lrt, df = model_a_loglin$df)
 
 
 # b) H0: M = [1 23]
-model_b_loglin <- loglin(tab_zgon_plec_edukacja, margin = list(1,c(2,3)),
-                         param = TRUE, fit = TRUE, print = FALSE)
+model_b_loglin <- loglin(
+  tab_zgon_plec_edukacja,
+  margin = list(1, c(2, 3)),
+  param = TRUE,
+  fit = TRUE,
+  print = FALSE
+)
 
 b_pval <- 1 - pchisq(model_b_loglin$lrt, df = model_b_loglin$df)
 
 
 # c) H0: M = [13 23]
-model_c_loglin <- loglin(tab_zgon_plec_edukacja, margin = list(c(1,3),c(2,3)),
-                         param = TRUE, fit = TRUE, print = FALSE)
+model_c_loglin <- loglin(
+  tab_zgon_plec_edukacja,
+  margin = list(c(1, 3), c(2, 3)),
+  param = TRUE,
+  fit = TRUE,
+  print = FALSE
+)
 
 c_pval <- 1 - pchisq(model_c_loglin$lrt, df = model_c_loglin$df)
 
@@ -981,18 +1016,29 @@ c_pval <- 1 - pchisq(model_c_loglin$lrt, df = model_c_loglin$df)
 # Przynajmniej niektóre z tych zmiennych muszą być ze sobą wzajemnie zależne
 ```
 
+W poniższej tabeli przedstawiono wyniki testowania hipotez.
 
 ```{r tab-l5-3}
 wyniki_zad3_lista5 <- data.frame(
   Hipoteza = c("[1 2 3]", "[1 23]", "[13 23]"),
-  Statystyka_G2 = round(c(model_a_loglin$lrt, model_b_loglin$lrt, model_c_loglin$lrt), 4),
+  Statystyka_G2 = round(
+    c(model_a_loglin$lrt, model_b_loglin$lrt, model_c_loglin$lrt),
+    4
+  ),
   df = c(model_a_loglin$df, model_b_loglin$df, model_c_loglin$df),
-  p_value = format.pval(c(a_pval, b_pval, c_pval), digits = 4, eps = 0.001)
+  p_value = gsub("<", "\\\\textless{}", format.pval(
+    c(a_pval, b_pval, c_pval), digits = 4, eps = 0.001
+  ))
 )
 
 kable(
   wyniki_zad3_lista5,
-  col.names = c("Model $\\mathcal{M}_0$", "Statystyka $G^2$", "Stopnie swobody", "$p$-value"),
+  col.names = c(
+    "Model $\\mathcal{M}_0$",
+    "Statystyka $G^2$",
+    "Stopnie swobody",
+    "$p$-value"
+  ),
   caption = "Wyniki testów ilorazu wiarogodności dla wybranych modeli log-liniowych",
   escape = FALSE,
   label = 'tab-l5-3',
@@ -1000,22 +1046,23 @@ kable(
 )
 ```
 
-W tabeli \ref{tab:tab-l5-3}. przedstawiono wartości statystyki testowej $G^2$, liczby stopni swobody oraz poziomy krytyczne dla wszystkich trzech rozważanych hipotez.
+W Tabeli 12. przedstawiono wartości statystyki testowej $G^2$, liczby stopni swobody oraz poziomy krytyczne dla wszystkich trzech rozważanych hipotez.
 
-W każdym z trzech analizowanych przypadków uzyskana wartość p-value jest mniejsza od przyjętego poziomu istotności $\alpha$ = 0,05, co prowadzi do odrzucenia hipotezy zerowej $H_0$ na rzecz modelu pełnego $[123]$. Oznacza to, że żaden z powyższych uproszczonych modeli nie opisuje danych w sposób wystarczająco dokładny - w badanej populacji występują bardziej skomplikowane powiązania pomiędzy analizowanymi zmiennymi.
+W każdym z trzech analizowanych przypadków uzyskana wartość $p$-value jest mniejsza od przyjętego poziomu istotności $\alpha = 0,05$, co oznacza że istnieją istotne statystycznie podstawy do odrzucenia hipotezy zerowej $H_0$ na rzecz modelu pełnego $[123]$.
 
+Oznacza to, że żaden z rozpatrywanych modeli uproszczonych nie opisuje wystarczająco dobrze zależności występujących w danych. W konsekwencji należy uznać, że struktura powiązań między analizowanymi zmiennymi jest bardziej złożona, niż zakładają testowane modele.
 
-## Zadanie 4 - Wybór najlepszego modelu
+## Zadanie 4
 
-Zadanie polega na wybraniu najlepszego modelu log-liniowego dla trzech zmiennych `Zgon`, `Płeć` i `Wykształcenie`, osobno na podstawie kryteriów AIC i BIC. Następnie przedstawiono oszacowania parametrów wybranego modelu oraz obliczono oszacowane prawdopodobieństwa $p_{ijk}$ dla wszystkich możliwych kombinacji wartości tych zmiennych.
+Zadanie polega na wybraniu najlepszego modelu log-liniowego dla trzech zmiennych `Zgon`, `Plec` i `Wyksztalcenie`, osobno na podstawie kryteriów AIC i BIC. 
 
-Ponieważ w tabeli kontyngencji nie występują zerowe liczności w komórkach, istnieje jednoznaczne oszacowanie NW. Można zatem wykorzystać zarówno funkcję `loglin()` jak i `glm()`.
+Ponieważ w tabeli kontyngencji nie występują zerowe próbkowe liczności w komórkach, istnieje jednoznaczne oszacowanie NW. Można zatem wykorzystać zarówno funkcję `loglin()` jak i `glm()`.
 
 ```{r}
 # Z istnienia i jednoznaczności oszacowania NW, możemy wykorzystać zarówno loglin() jak i glm()
 
 # Korzystamy z glm() do funkcji step()
-# Później wracamy do loglin() aby mieć interpretację identyczną jak w 
+# Później wracamy do loglin() aby mieć interpretację identyczną jak w
 
 
 tab_zgon_plec_edukacja <- table(dane_lista5$Zgon,
@@ -1026,64 +1073,54 @@ tab_zgon_plec_edukacja <- table(dane_lista5$Zgon,
 # Konieczna konwersja do data frame dla glm()
 df_tab <- as.data.frame(tab_zgon_plec_edukacja)
 colnames(df_tab) <- c("Plec", "Zgon", "Wyksztalcenie", 'Freq')
-df_tab # Freq to liczność w każdej z komórek
+# df_tab # Freq to liczność w każdej z komórek
 
 N <- log(sum(df_tab$Freq))
 
 # Tworzymy model pełny, z którego będziemy usuwać zależności
-model_pelny <- glm(Freq ~ Plec*Zgon*Wyksztalcenie, data = df_tab, family = poisson)
-model_1_2_3 <- glm(Freq~Plec+Zgon+Wyksztalcenie, family=poisson, data=df_tab)
+model_pelny <- glm(Freq ~ Plec * Zgon * Wyksztalcenie,
+                   data = df_tab,
+                   family = poisson)
+model_1_2_3 <- glm(Freq ~ Plec + Zgon + Wyksztalcenie,
+                   family = poisson,
+                   data = df_tab)
+```
 
+
+```{r}
 # Wybór według AIC
-najlepszy_aic <- step(model_pelny, 
-    scope=list(
-      lower=formula(model_1_2_3),
-      upper=formula(model_pelny)),
-  direction="backward",
-  k=2,
-  trace=FALSE)
+najlepszy_aic <- step(
+  model_pelny,
+  scope = list(
+    lower = formula(model_1_2_3),
+    upper = formula(model_pelny)
+  ),
+  direction = "backward",
+  k = 2,
+  trace = FALSE
+)
 
 #summary(najlepszy_aic)
+```
 
+
+```{r}
 # Wybór według BIC
-najlepszy_bic <- step(model_pelny, 
-    scope=list(
-      lower=formula(model_1_2_3),
-      upper=formula(model_pelny)),
-  direction="backward",
-  k=N,
-  trace=FALSE)
+najlepszy_bic <- step(
+  model_pelny,
+  scope = list(
+    lower = formula(model_1_2_3),
+    upper = formula(model_pelny)
+  ),
+  direction = "backward",
+  k = N,
+  trace = FALSE
+)
 
 #summary(najlepszy_bic)
-
-# Najlepszy model AIC to [12 23] 
-# Najlepszy model BIC to [12 23] 
-# 1 - Płeć , 2- Zgon, 3 - Wykształcenie
-# W obu przypadkach model jest ten sam
-
-# Wracamy do loglin
-
-najlepszy_model <- loglin(tab_zgon_plec_edukacja, margin = list(c(1,2), c(2,3)),
-                          param = TRUE, fit = TRUE, print = FALSE)
-
-najlepszy_parametry <- najlepszy_model$param
-# Jak interpretować wartości tych parametrów?
-
-oczekiwane_licznosci <- najlepszy_model$fit
-
-liczba_badanych <- sum(tab_zgon_plec_edukacja)
-
-# Oszacowanie prawdopodobieństwa p_ijk
-p_ijk <- oczekiwane_licznosci/liczba_badanych
-round(p_ijk,4)
-
-podsumowanie_AIC <- df_tab
-podsumowanie_AIC$oszacowanie_prawd <- as.vector(p_ijk)
-
-# Prawdopodobieństwo wylosowania kobiety z niskim wykształceniem, która zmarła, wynosi około 18,8%
-# Prawdopodobieństwo wylosowania mężczyzny z niskim wykształceniem, który zmarł, wynosi około 21,1%
-
 ```
+
+W poniższej tabeli przedstawiono wyniki poszukiwania najlepszego modelu metodą eliminacji wstecznej z wykorzystaniem kryteriów informacyjnych AIC i BIC.
 
 ```{r tab-l5-4-kryteria}
 tabela_kryteria <- data.frame(
@@ -1102,12 +1139,50 @@ kable(
 )
 ```
 
-W tabeli \ref{tab:tab-l5-4-kryteria} przedstawiono wyniki poszukiwania optymalnego modelu za pomocą kryterium AIC oraz BIC. Oba kryteria wskazują na ten sam model [12 13]. Oznacza to, że zmienne `Płeć` i `Wykształcenie` są warunkowo niezależne przy ustalonym poziomie zmiennej `Zgon`, natomiast sama zmienna `Zgon` jest istotnie powiązana zarówno z `Płcią`, jak i z `Wykształceniem`.
+Z tabeli 13. wynika, że oba kryteria informacyjne wskazują ten sam model: $[12\ 13]$. Oznacza to, że zmienne `Plec` i `Wyksztalcenie` są warunkowo niezależne przy ustalonym poziomie zmiennej `Zgon`. Jednocześnie model dopuszcza występowanie zależności między zmienną `Zgon` a każdą z pozostałych zmiennych.
 
+Następnie przedstawiono oszacowania parametrów wybranego modelu oraz obliczono oszacowane prawdopodobieństwa $p_{ijk}$ dla wszystkich możliwych kombinacji wartości tych zmiennych.
 
+kotek
 
+```{r}
+# Najlepszy model AIC to [12 23]
+# Najlepszy model BIC to [12 23]
+# 1 - Płeć , 2- Zgon, 3 - Wykształcenie
+# W obu przypadkach model jest ten sam
 
+# Wracamy do loglin
+
+najlepszy_model <- loglin(
+  tab_zgon_plec_edukacja,
+  margin = list(c(1, 2), c(2, 3)),
+  param = TRUE,
+  fit = TRUE,
+  print = FALSE
+)
+
+najlepszy_parametry <- najlepszy_model$param
+# Jak interpretować wartości tych parametrów?
+
+oczekiwane_licznosci <- najlepszy_model$fit
+
+liczba_badanych <- sum(tab_zgon_plec_edukacja)
+
+# Oszacowanie prawdopodobieństwa p_ijk
+p_ijk <- oczekiwane_licznosci / liczba_badanych
+round(p_ijk, 4)
+
+podsumowanie_AIC <- df_tab
+podsumowanie_AIC$oszacowanie_prawd <- as.vector(p_ijk)
+
+# Prawdopodobieństwo wylosowania kobiety z niskim wykształceniem, która zmarła, wynosi około 18,8%
+# Prawdopodobieństwo wylosowania mężczyzny z niskim wykształceniem, który zmarł, wynosi około 21,1%
+
+```
+
+\newpage
 # Lista 6
+
 
 
 ## Zadanie 1
@@ -1182,7 +1257,7 @@ Zadanie polega na wyborze dwóch zmiennych ze zbioru danych, z których każda p
 
 \newpage
 
-# Dodatek A - test Cressie'a Reada.
+\section*{Dodatek A - test Cressie'a-Reada}
 
 ```{r, eval=FALSE, echo=TRUE}
 test_creesie_reed <- function(tabela, lambda = 2 / 3) {
@@ -1199,8 +1274,8 @@ test_creesie_reed <- function(tabela, lambda = 2 / 3) {
     statystyka_I <-  2 * sum(E * log(E / tabela))
     
   } else {
-    statystyka_I <- 2 / (lambda * (lambda + 1)) * sum(tabela * ((tabela / E)^lambda -
-                                                                  1))
+    statystyka_I <- 2 / (lambda * (lambda + 1)) * 
+      sum(tabela * ((tabela / E)^lambda - 1))
   }
   
   k <- R * C
