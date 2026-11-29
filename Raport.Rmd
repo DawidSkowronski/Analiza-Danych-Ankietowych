@@ -204,8 +204,8 @@ kable(
   booktabs = FALSE,
   row.names = FALSE
 ) |>
-  kableExtra::column_spec(2, width = "6.25cm") |>
-  kableExtra::column_spec(4, width = "4.25cm")
+  column_spec(2, width = "6.25cm") |>
+  column_spec(4, width = "4.25cm")
 ```
 
 Źródło: Opracowanie własne na podstawie zbioru danych `SuicideChina` z pakietu `Stat2Data` oraz opis danych w pakiecie.
@@ -531,15 +531,13 @@ kable(
 ```
 gdzie:
 
-gdzie:
-
 $\hat{p}$ - estymator NW prawdopodobieństwa sukcesu
 
 $L_{CP}$ - realizacja dolnej granicy 95%-owego przedziału ufności metodą Cloppera-Pearsona
 
 $U_{CP}$ - realizacja górnej granicy 95%-owego przedziału ufności metodą Cloppera-Pearsona
 
-kotek
+\newpage
 
 # Lista 3
 
@@ -606,16 +604,13 @@ for (pi in pi_wartosci) {
 }
 ```
 
-\newpage
-
 ```{r}
 kable(
   wyniki,
+  longtable = TRUE,
   digits = 4,
   col.names = c(
-    "$\\pi$",
-    "$q$",
-    "$n$",
+    "$\\pi$", "$q$", "$n$",
     "$Bias(\\hat{\\pi})$",
     "$Bias(\\tilde{\\pi})$",
     "$MSE(\\hat{\\pi})$",
