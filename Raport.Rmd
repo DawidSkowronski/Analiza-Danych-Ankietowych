@@ -941,13 +941,13 @@ Interpretacja poszczególnych modeli log-liniowych:
 
 * [13] - zmienna `Plec` ma rozkład równomierny oraz jest niezależna od pozostałych zmiennych, natomiast zmienne `Zgon` i `Wyksztalcenie` mają dowolny rozkład i nie są ze sobą niezależne.
 
-* [1 2 3] - wszystkie zmienne są ze sobą niezależne, oraz mają dowolne rozkłady. Wszystkie zmienne mają dowolne rozkłady.
+* [1 2 3] - wszystkie zmienne są ze sobą niezależne, oraz mają dowolne rozkłady.
 
-* [12 3] - zmienna `Wykształcenie` jest niezależna od zmiennej `Zgon` i `Plec`, ale zmienne `Zgon` i `Plel` nie są ze sobą niezależne. Wszystkie zmienne mają dowolne rozkłady.
+* [12 3] - zmienna `Wyksztalcenie` jest niezależna od zmiennej `Zgon` i `Plec`, ale zmienne `Zgon` i `Plec` nie są ze sobą niezależne. Wszystkie zmienne mają dowolne rozkłady.
 
-* [12 13] - `Plec` i `Wyksztalcenie` są niezależne przy ustalonej odpowiedzi na `Zgon` (są warunkowo niezależne). Wszystkie zmienne mają dowolne rozkłady.
+* [12 13] - `Plec` i `Wyksztalcenie` są niezależne przy ustalonym poziomie zmiennej `Zgon` (są warunkowo niezależne). Wszystkie zmienne mają dowolne rozkłady.
 
-* [1 23] - `Zgon` jest niezależny od zmiennej `Pleć` i `Wyksztalcenie`, ale zmienne `Plel` i `Wyksztalcenie` nie są ze sobą niezależne. Wszystkie zmienne mają dowolne rozkłady.
+* [1 23] - `Zgon` jest niezależny od zmiennej `Plec` i `Wyksztalcenie`, ale zmienne `Plec` i `Wyksztalcenie` nie są ze sobą niezależne. Wszystkie zmienne mają dowolne rozkłady.
 
 ## Zadanie 3
 
@@ -965,7 +965,7 @@ c) $\mathcal{M}_0$ = [13 23].
 
 W każdym podpunkcie hipotezą alternatywną jest model pełny ($H_1$: $\mathcal{M}$ = [123]).
 
-Do wyznaczenia modeli wykorzystano funkcję `loglin()`, natomiast do wyznaczenia wartości p-value użyto statystyki ilorazu wiarogodności $G^2$, która przy prawdziwości $H_0$ ma asymptotycznie rozkład $\chi^2_{df}$ z liczbą stopni swobody `df` równą różnicy w liczbie estymowanych parametrów między modelem pełnym a modelem $\mathcal{M}_0$.
+Do wyznaczenia modeli wykorzystano funkcję `loglin()`, natomiast do wyznaczenia wartości $p$-value użyto statystyki ilorazu wiarogodności $G^2$, która przy prawdziwości $H_0$ ma asymptotycznie rozkład $\chi^2_{df}$ z liczbą stopni swobody `df` równą różnicy w liczbie estymowanych parametrów między modelem pełnym a modelem $\mathcal{M}_0$.
 
 ```{r}
 tab_zgon_plec_edukacja <- table(dane_lista5$Zgon,
@@ -1072,7 +1072,7 @@ tab_zgon_plec_edukacja <- table(dane_lista5$Zgon,
 
 # Konieczna konwersja do data frame dla glm()
 df_tab <- as.data.frame(tab_zgon_plec_edukacja)
-colnames(df_tab) <- c("Plec", "Zgon", "Wyksztalcenie", 'Freq')
+colnames(df_tab) <- c("Zgon", "Plec", "Wyksztalcenie", 'Freq')
 # df_tab # Freq to liczność w każdej z komórek
 
 N <- log(sum(df_tab$Freq))
@@ -1141,44 +1141,75 @@ kable(
 
 Z Tabeli 13. wynika, że oba kryteria informacyjne wskazują ten sam model: $[12\ 13]$. Oznacza to, że zmienne `Plec` i `Wyksztalcenie` są warunkowo niezależne przy ustalonym poziomie zmiennej `Zgon`. Jednocześnie model dopuszcza występowanie zależności między zmienną `Zgon` a każdą z pozostałych zmiennych.
 
-Następnie przedstawiono oszacowania parametrów wybranego modelu oraz obliczono oszacowane prawdopodobieństwa $p_{ijk}$ dla wszystkich możliwych kombinacji wartości tych zmiennych.
+Następnie przedstawiono oszacowania parametrów wybranego modelu oraz obliczono oszacowane oczekiwane liczności $m_{ijk}$ oraz oszacowane prawdopodobieństwa $p_{ijk}$ dla wszystkich możliwych kombinacji wartości tych zmiennych.
 
-kotek
+```{r oszacowania_wspl}
+oszacowania_wspolczynnikow <- coef(najlepszy_aic)
 
-```{r}
-# Najlepszy model AIC to [12 23]
-# Najlepszy model BIC to [12 23]
-# 1 - Płeć , 2- Zgon, 3 - Wykształcenie
-# W obu przypadkach model jest ten sam
-
-# Wracamy do loglin
-
-najlepszy_model <- loglin(
-  tab_zgon_plec_edukacja,
-  margin = list(c(1, 2), c(2, 3)),
-  param = TRUE,
-  fit = TRUE,
-  print = FALSE
+tabela_param <- data.frame(
+  Parametr = c(
+    "Wyraz wolny ((Intercept))",
+    "Plecmężczyzna",
+    "Zgon1",
+    "Wyksztalceniewysokie",
+    "Plecmężczyzna:Zgon1",
+    "Zgon1:Wyksztalceniewysokie"
+  ),
+  Oszacowanie = round(as.numeric(oszacowania_wspolczynnikow), 4),
+  Exp_oszacowanie = round(exp(as.numeric(oszacowania_wspolczynnikow)), 4)
 )
 
-najlepszy_parametry <- najlepszy_model$param
-# Jak interpretować wartości tych parametrów?
+kable(
+  tabela_param,
+  booktabs = TRUE,
+  format = "latex",
+  col.names = c("Parametr modelu", "Oszacowanie ($\\widehat{\\beta}$)", "$\\exp(\\widehat{\\beta})$"),
+  caption = "Oszacowania parametrów wybranego modelu log-liniowego $[12\\ 13]$ uzyskane za pomocą funkcji glm()",
+  escape = FALSE) %>%
+  kable_styling(latex_options = "HOLD_position")
+```
 
-oczekiwane_licznosci <- najlepszy_model$fit
+```{r}
 
-liczba_badanych <- sum(tab_zgon_plec_edukacja)
+wyniki_najlepszy <- df_tab
+# Oszacowane oczekiwane liczności
+wyniki_najlepszy$m_hat <- round(fitted(najlepszy_aic),2)
+# Oszacowane prawdopodobieństwa p_ijk
+wyniki_najlepszy$p_hat <- round(wyniki_najlepszy$m_hat/
+  sum(wyniki_najlepszy$m_hat),4)
 
-# Oszacowanie prawdopodobieństwa p_ijk
-p_ijk <- oczekiwane_licznosci / liczba_badanych
-round(p_ijk, 4)
 
-podsumowanie_AIC <- df_tab
-podsumowanie_AIC$oszacowanie_prawd <- as.vector(p_ijk)
+kable(
+  wyniki_najlepszy,
+  format = "latex",
+  row.names = FALSE,
+  booktabs = TRUE,
+  caption = "Oszacowania oczekiwanych liczności $\\widehat{m}_{ijk}$ oraz prawdopodobieństw $\\widehat{p}_{ijk}$ na podstawie modelu $[12\\ 13]$",
+  col.names = c(
+    "Zgon",
+    "Płeć",
+    "Wykształcenie",
+    "Liczność obs. ($y_{ijk}$)",
+    "$\\widehat{m}_{ijk}$",
+    "$\\widehat{p}_{ijk}$"),
+  escape = FALSE,
+    align = "lllccc") %>%
+  kable_styling(latex_options = "HOLD_position")
 
 # Prawdopodobieństwo wylosowania kobiety z niskim wykształceniem, która zmarła, wynosi około 18,8%
 # Prawdopodobieństwo wylosowania mężczyzny z niskim wykształceniem, który zmarł, wynosi około 21,1%
 
 ```
+
+Na podstawie uzyskanych wyników z 14. oraz 15. można zauważyć, że oszacowane liczności oczekiwane $\hat{m}_{ijk}$ w tabeli 15. są bardzo zbliżone do liczności obserwowanych $y_{ijk}$ we wszystkich ośmiu komórkach tabeli kontyngencji (maksymalna różnica nie przekracza 9 obserwacji). Oznacza to dobre dopasowanie do danych.
+
+
+
+W przypadku oszacowań parametrów modelu (tabela 14.) wyraz wolny odpowiada logarytmowi oczekiwanej liczności dla grupy (`Zgon = 0, kobieta, niskie`), dla której oczekiwana liczba obserwacji wynosi $\exp(4,9143) \approx 136{,}23$.
+
+Wśród osób, które przeżyły próbę samobójczą, oczekiwana liczba mężczyzn jest niższa niż oczekiwana liczba kobiet ($\exp(-0,2915) \approx 0,7471$), natomiast liczba osób z wykształceniem wysokim jest ponad trzykrotnie większa niż z wykształceniem niskim ($\exp(1,2358) \approx 3,4412$). W grupie kobiet o niskim wykształceniu oczekiwana liczba zgonów jest ponad trzykrotnie wyższa niż liczba przeżyć ($\exp(1{,}1509) \approx 3{,}1609$).
+
+Wartości $\hat{p}_{ijk}$ z tabeli 15. określają oszacowania prawdopodobieństw odpowiedniej kombinacji odpowiedzi wszystkich trzech badanych cech w populacji. Największy udział w badanej próbie stanowią mężczyźni o niskim poziomie wykształcenia, których próba zakończyła się zgonem ($\hat{p} = 0,2115$), kobiety o wysokim wykształceniu, które przeżyły ($\hat{p} = 0,2051$), oraz kobiety o niskim wykształceniu, które zmarły ($\hat{p} = 0,1884$). Najrzadziej występującą kombinacją w badanej grupie są mężczyźni o niskim poziomie wykształcenia, którzy przeżyli próbę samobójczą ($\hat{p} = 0,0445$).
 
 \newpage
 # Lista 6
@@ -1269,7 +1300,7 @@ kable(tabela_kontyngencji, caption = "Tabela kontyngencji zmiennych Metoda i Ple
   add_header_above(c("Metoda" = 1, "Płeć" = 2))
 ```
 
-Dane przedstawione w Tabeli 14. wykorzystano do wyznaczenia odpowiednich miar współzależności. Obliczono próbkowe współczynniki: V-Cramera, T-Czuprowa, $\varphi$, C Pearsona, $\tau$ Goodmana i Kruskala oraz empiryczną korelację odległości. Współczynnik $\tau$ Goodmana i Kruskala wyznaczono na dwa sposoby: za pomocą funkcji zaimplementowanej samodzielnie oraz wbudowanej funkcji z pakietu `DescTools`.
+Dane przedstawione w Tabeli 16. wykorzystano do wyznaczenia odpowiednich miar współzależności. Obliczono próbkowe współczynniki: V-Cramera, T-Czuprowa, $\varphi$, C Pearsona, $\tau$ Goodmana i Kruskala oraz empiryczną korelację odległości. Współczynnik $\tau$ Goodmana i Kruskala wyznaczono na dwa sposoby: za pomocą funkcji zaimplementowanej samodzielnie oraz wbudowanej funkcji z pakietu `DescTools`.
 
 W poniższej tabeli przedstawiono wyniki obliczeń.
 
@@ -1428,6 +1459,8 @@ ggplot(ramka.1, aes(x = x, y = y)) +
     size = 2.5,
     show.legend = FALSE
   ) +
+  scale_x_continuous(expand = expansion(mult = 0.1)) +
+  scale_y_continuous(expand = expansion(mult = c(0.1, 0.2))) +
   scale_color_manual(values = c(
     "Płeć-Miasto" = "tomato",
     "Metoda" = "steelblue"

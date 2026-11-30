@@ -652,7 +652,7 @@ tab_zgon_plec_edukacja <- table(dane_lista5$Zgon,
                                 dane_lista5$Wyksztalcenie_zgrupowane)
 
 df_tab <- as.data.frame(tab_zgon_plec_edukacja)
-colnames(df_tab) <- c("Plec", "Zgon", "Wyksztalcenie", 'Freq')
+colnames(df_tab) <- c("Zgon", "Plec", "Wyksztalcenie", 'Freq')
 df_tab # Freq to liczność w każdej z komórek
 
 # Tabela 2 x 2 x 2
