@@ -1139,7 +1139,7 @@ kable(
 )
 ```
 
-Z tabeli 13. wynika, że oba kryteria informacyjne wskazują ten sam model: $[12\ 13]$. Oznacza to, że zmienne `Plec` i `Wyksztalcenie` są warunkowo niezależne przy ustalonym poziomie zmiennej `Zgon`. Jednocześnie model dopuszcza występowanie zależności między zmienną `Zgon` a każdą z pozostałych zmiennych.
+Z Tabeli 13. wynika, że oba kryteria informacyjne wskazują ten sam model: $[12\ 13]$. Oznacza to, że zmienne `Plec` i `Wyksztalcenie` są warunkowo niezależne przy ustalonym poziomie zmiennej `Zgon`. Jednocześnie model dopuszcza występowanie zależności między zmienną `Zgon` a każdą z pozostałych zmiennych.
 
 Następnie przedstawiono oszacowania parametrów wybranego modelu oraz obliczono oszacowane prawdopodobieństwa $p_{ijk}$ dla wszystkich możliwych kombinacji wartości tych zmiennych.
 
@@ -1183,12 +1183,11 @@ podsumowanie_AIC$oszacowanie_prawd <- as.vector(p_ijk)
 \newpage
 # Lista 6
 
-
+Lista polega na zaimplementowaniu dwóch miar współzależności zmiennych jakościowych, zastosowaniu ich do wybranych danych oraz przeprowadzeniu analizy korespondencji dwóch zmiennych.
 
 ## Zadanie 1
 
-Zadanie polega na implementacji funkcji, której argumentem będzie dwuwymiarowa tabela kontyngencji o wymiarach $R\times C$ a wartością próbkowy współczynnik $\tilde{\tau}$ Goodmana i Kruskala.
-
+Zadanie polega na zaimplementowaniu funkcji, która jako argument przyjmuje dwuwymiarową tabelę kontyngencji o wymiarach $R \times C$, a jako wynik zwraca próbkowy współczynnik $\tilde{\tau}$ Goodmana i Kruskala. Kod funkcji realizującej to zadanie w języku R zamieszczono w Dodatku B.
 
 ```{r}
 wsp_tau <- function(tabela){
@@ -1208,29 +1207,24 @@ wsp_tau <- function(tabela){
 }
 ```
 
-
-
-
 ## Zadanie 2
 
-Zadanie polega na implementacji funkcji, której argumentem będzie dwuwymiarowa tabela kontyngencji o wymiarach $R\times C$ a wartością empiryczna korelacja odległości.
+Zadanie polega na zaimplementowaniu funkcji, która jako argument przyjmuje dwuwymiarową tabelę kontyngencji o wymiarach $R \times C$, a jako wynik zwraca empiryczną korelację odległości. Kod funkcji realizującej to zadanie w języku R zamieszczono w Dodatku C.
 
 ```{r}
-
-empiryczna_korelacja_odl <- function(tabela){
-  
+empiryczna_korelacja_odl <- function(tabela) {
   tabela <- as.matrix(tabela)
   # Liczność
   n <- sum(tabela)
   
   # Estymatory NW prawdopodobieństw łącznych brzegowych
-  p_ij <- tabela/n
-  pi_ <- rowSums(tabela)/n
-  p_j <- colSums(tabela)/n
+  p_ij <- tabela / n
+  pi_ <- rowSums(tabela) / n
+  p_j <- colSums(tabela) / n
   
   oczekiwane_prawd <- outer(pi_, p_j)
   licznik <- sqrt(sum((p_ij - oczekiwane_prawd)^2))
-
+  
   
   # Mianownik
   pi_2 <- sum(pi_^2)
@@ -1238,22 +1232,223 @@ empiryczna_korelacja_odl <- function(tabela){
   p_j_2 <- sum(p_j^2)
   p_j_3 <- sum(p_j^3)
   
-  mianownik <- (pi_2*(pi_2+1)-2*pi_3)^(1/4) * (p_j_2*(p_j_2+1)-2*p_j_3)^(1/4)
+  mianownik <- (pi_2 * (pi_2 + 1) - 2 * pi_3)^(1 / 4) * (p_j_2 * (p_j_2 +
+                                                                    1) - 2 * p_j_3)^(1 / 4)
   
   
-  return(licznik/mianownik)
+  return(licznik / mianownik)
 }
-
 ```
-
 
 ## Zadanie 3
 
-Zadanie polega na wyborze dwóch zmiennych z analizowanego zbioru danych i wyznaczeniu dla nich odpowiednich miar współzmienności. Wartość próbkowego współczynnika $\tilde{\tau}$ Goodmana i Kruskala obliczono zarówno za pomocą własnej funkcji zaimplementowanej w zadaniu 1, jak i wbudowanej funkcji z pakietu R (`DescTools`). Następnie wyznaczono wartość empirycznej korelacji odległości przy użyciu funkcji z zadania 2.
+Zadanie polega na wyborze dwóch zmiennych z analizowanego zbioru danych i wyznaczeniu dla nich odpowiednich miar współzmienności.
+
+Do analizy wybrano zmienne `Metoda` i `Plec`, aby zbadać siłę współzależności między wybraną metodą a płcią.
+
+W pierwszej kolejności zweryfikowano hipotezę o niezależności obu zmiennych za pomocą testu $\chi^2$ Pearsona. Uzyskana wartość $p$-value była mniejsza niż $0,001$, co prowadzi do odrzucenia hipotezy zerowej o niezależności zmiennych. Istnieją zatem podstawy do stwierdzenia, że między zmiennymi `Metoda` i `Plec` występuje zależność. W kolejnym kroku wyznaczono miary pozwalające ocenić jej siłę.
+
+```{r}
+tabela_kontyngencji <- table(
+  SuicideChina$Metoda,
+  SuicideChina$Plec
+)
+
+test_chi2 <- chisq.test(tabela_kontyngencji, correct = FALSE)
+```
+
+W poniższej tabeli przedstawiono tabelę kontyngencji zmiennych `Plec` i `Metoda`.
+
+```{r}
+tabela_kontyngencji <- table(
+  SuicideChina$Metoda,
+  SuicideChina$Plec
+)
+
+kable(tabela_kontyngencji, caption = "Tabela kontyngencji zmiennych Metoda i Plec") %>%
+  add_header_above(c("Metoda" = 1, "Płeć" = 2))
+```
+
+Dane przedstawione w Tabeli 14. wykorzystano do wyznaczenia odpowiednich miar współzależności. Obliczono próbkowe współczynniki: V-Cramera, T-Czuprowa, $\varphi$, C Pearsona, $\tau$ Goodmana i Kruskala oraz empiryczną korelację odległości. Współczynnik $\tau$ Goodmana i Kruskala wyznaczono na dwa sposoby: za pomocą funkcji zaimplementowanej samodzielnie oraz wbudowanej funkcji z pakietu `DescTools`.
+
+W poniższej tabeli przedstawiono wyniki obliczeń.
+
+```{r}
+test_chi2 <- chisq.test(tabela_kontyngencji, correct = FALSE)
+
+X2 <- test_chi2$statistic[[1]]
+
+n <- sum(tabela_kontyngencji)
+R <- nrow(tabela_kontyngencji)
+C <- ncol(tabela_kontyngencji)
+
+V_Cramera <- sqrt(X2 / (n * min(R - 1, C - 1)))
+
+T_Czuprowa <- sqrt(X2 / (n * sqrt((R - 1) * (C - 1))))
+
+phi <- sqrt(X2 / n)
+
+C_Pearsona <- sqrt(X2 / (X2 + n))
+
+tau_wlasna <- wsp_tau(tabela_kontyngencji)
+tau_wbudowana <- GoodmanKruskalTau(SuicideChina$Plec, SuicideChina$Metoda)
+
+dCor <- empiryczna_korelacja_odl(tabela_kontyngencji)
+
+tau_wbudowana <- GoodmanKruskalTau(SuicideChina$Plec, SuicideChina$Metoda)
+
+df <- data.frame(
+  Miara = c(
+    "V Cramera",
+    "T Czuprowa",
+    "$\\varphi$",
+    "C Pearsona",
+    "$\\tau$ Goodmana i Kruskala (własna)",
+    "$\\tau$ Goodmana i Kruskala (DescTools)",
+    "dCor"
+  ),
+  Wartość = c(
+    V_Cramera,
+    T_Czuprowa,
+    phi,
+    C_Pearsona,
+    tau_wlasna,
+    tau_wbudowana,
+    dCor
+  )
+)
+```
+
+```{r}
+kable(
+  df,
+  digits = 4,
+  col.names = c("Miara", "Wartość"),
+  caption = "Wartości współczynników zależności między zmiennymi Plec i Metoda",
+  escape = FALSE
+)
+```
 
 ## Zadanie 4
 
-Zadanie polega na wyborze dwóch zmiennych ze zbioru danych, z których każda przyjmuje więcej niż trzy kategorie, oraz przeprowadzeniu dla nich analizy korespondencji.
+Zadanie polega na wyborze dwóch zmiennych ze zbioru danych, z których każda przyjmuje więcej niż trzy kategorie, a następnie przeprowadzeniu analizy korespondencji.
+
+Do analizy wybrano zmienną `Metoda` oraz zmienną utworzoną przez połączenie kategorii zmiennych `Plec` i `Miasto`. Pozwoliło to uwzględnić jednocześnie płeć i miejsce zamieszkania badanych osób. Analizę korespondencji przeprowadzono w celu zbadania powiązań między kategoriami obu zmiennych.
+
+```{r}
+tab.1 <- xtabs(Zgon ~ Zawod + Metoda, data = SuicideChina)
+
+R_ <- function(x)
+  return(solve(D_r(x)) %*% P(x))
+C_ <- function(x)
+  return(P(x) %*% solve(D_c(x)))
+P <- function(x)
+  return(x / sum(x))
+r_ <- function(x) {
+  n <- sum(x)
+  R <- dim(x)[1]
+  n.i.plus <- numeric(R)
+  for (i in 1:R)
+    n.i.plus[i] <- sum(x[i, ])
+  return(t(matrix((n.i.plus), ncol = R, nrow = 1
+  )) / sum(x))
+}
+c_ <- function(x) {
+  n <- sum(x)
+  C <- dim(x)[2]
+  n.j.plus <- numeric(C)
+  for (j in 1:C)
+    n.j.plus[j] <- sum(x[, j])
+  return(t(matrix((n.j.plus), ncol = C, nrow = 1
+  )) / sum(x))
+}
+D_r <- function(x)
+  return(diag(c(r_(x))))
+D_c <- function(x)
+  return(diag(c(c_(x))))
+A <- function(x) {
+  a <- (solve(D_r(x))^(1 / 2)) %*% (P(x) - r_(x) %*% t(c_(x))) %*% (solve(D_c(x))^(1 /
+                                                                                     2))
+  return(a)
+}
+U <- function(x)
+  return(svd(A(x))$u)
+V <- function(x)
+  return(svd(A(x))$v)
+Gamma_ <- function(x)
+  return(diag(svd(A(x))$d))
+F_principal <- function(x)
+  return((solve(D_r(x))^(1 / 2)) %*% U(x) %*% Gamma_(x))
+G_principal <- function(x)
+  return((solve(D_c(x))^(1 / 2)) %*% V(x) %*% Gamma_(x))
+F_standard <- function(x)
+  return((solve(D_r(x))^(1 / 2)) %*% U(x))
+G_standard <- function(x)
+  return((solve(D_c(x))^(1 / 2)) %*% V(x))
+```
+
+```{r}
+SuicideChina$Plec_Miasto <- interaction(
+  SuicideChina$Plec,
+  ifelse(SuicideChina$Miasto == 1, "miasto", "wieś"),
+  sep = "_"
+)
+
+tab.1 <- xtabs(Zgon ~ Plec_Miasto + Metoda, data = SuicideChina)
+
+X <- F_principal(tab.1)
+Y <- G_principal(tab.1)
+
+ramka.1 <- rbind(
+  data.frame(
+    x = X[, 1],
+    y = X[, 2],
+    zmienna = "Płeć-Miasto",
+    size = as.numeric(rowSums(tab.1) / sum(tab.1)),
+    etykieta = rownames(tab.1)
+  ),
+  data.frame(
+    x = Y[, 1],
+    y = Y[, 2],
+    zmienna = "Metoda",
+    size = as.numeric(colSums(tab.1) / sum(tab.1)),
+    etykieta = colnames(tab.1)
+  )
+)
+```
+
+Wyniki analizy korespondencji przedstawiono na poiższym wykresie.
+
+```{r fig.cap="Analiza korespondencji zmiennych Plec-Miasto oraz Metoda"}
+ggplot(ramka.1, aes(x = x, y = y)) +
+  geom_point(aes(color = zmienna, size = size)) +
+  geom_text(
+    aes(label = etykieta, color = zmienna),
+    vjust = -1.5,
+    size = 2.5,
+    show.legend = FALSE
+  ) +
+  scale_color_manual(values = c(
+    "Płeć-Miasto" = "tomato",
+    "Metoda" = "steelblue"
+  )) +
+  scale_size_continuous(range = c(1, 5)) +
+  theme_minimal() +
+  labs(x = "Wymiar 1",
+       y = "Wymiar 2",
+       color = "Zmienna",
+       size = "Wielkość") +
+  guides(size = "none") +
+  theme(
+    legend.position = "bottom",
+    legend.title = element_text(size = 9),
+    legend.text = element_text(size = 8),
+    axis.title = element_text(size = 10),
+    axis.text = element_text(size = 8),
+    plot.title = element_text(size = 11)
+  )
+```
+Na Wykresie 11. można zauważyć pewne powiązania między kategoriami analizowanych zmiennych. Kategorie `kobieta_Wieś` i `pestycyd` oraz `mężczyzna_Wieś` i `powieszenie` znajdują się blisko siebie, co może wskazywać na ich współwystępowanie. Kategoria `skok` jest wyraźnie oddalona od pozostałych punktów, co wskazuje na odmienny profil tej kategorii. Należy jednak uwzględnić jej niewielką liczebność, która może wpływać na jej położenie na wykresie.
 
 \newpage
 
@@ -1292,6 +1487,60 @@ test_creesie_reed <- function(tabela, lambda = 2 / 3) {
       p_value = p_wartosc
     )
   )
+}
+```
+
+\newpage
+
+\section*{Dodatek B - próbkowy współczynnik $\tilde{\tau}$ Goodmana i Kruskala}
+
+```{r echo=TRUE}
+wsp_tau <- function(tabela) {
+  n <- sum(tabela)
+  n_j <- colSums(tabela)
+  ni_ <- rowSums(tabela)
+  
+  hat_p_j <- n_j / n
+  
+  mianownik <- 1 - sum(hat_p_j^2)
+  
+  licznik <- sum(tabela^2 / (n * ni_)) - sum(hat_p_j^2)
+  
+  tau <- licznik / mianownik
+  
+  return(tau)
+}
+```
+
+\newpage
+
+\section*{Dodatek C - empiryczna korelacja odległości}
+
+```{r echo=TRUE}
+empiryczna_korelacja_odl <- function(tabela) {
+  tabela <- as.matrix(tabela)
+  # Liczność
+  n <- sum(tabela)
+  
+  # Estymatory NW prawdopodobieństw łącznych brzegowych
+  p_ij <- tabela / n
+  pi_ <- rowSums(tabela) / n
+  p_j <- colSums(tabela) / n
+  
+  oczekiwane_prawd <- outer(pi_, p_j)
+  licznik <- sqrt(sum((p_ij - oczekiwane_prawd)^2))
+  
+  # Mianownik
+  pi_2 <- sum(pi_^2)
+  pi_3 <- sum(pi_^3)
+  p_j_2 <- sum(p_j^2)
+  p_j_3 <- sum(p_j^3)
+  
+  mianownik <- (pi_2 * (pi_2 + 1) - 2 * pi_3)^(1 / 4) * (p_j_2 * (p_j_2 +
+                                             1) - 2 * p_j_3)^(1 / 4)
+  
+  
+  return(licznik / mianownik)
 }
 ```
 
