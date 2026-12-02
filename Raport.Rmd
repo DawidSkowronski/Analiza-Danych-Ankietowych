@@ -1131,6 +1131,7 @@ tabela_kryteria <- data.frame(
 
 kable(
   tabela_kryteria,
+  booktabs = FALSE,
   format = "latex",
   col.names = c("Kryterium", "Model", "Wartość kryterium"),
   caption = "Wyniki wyboru najlepszego modelu log-liniowego według kryteriów AIC i BIC",
@@ -1163,7 +1164,7 @@ kable(
   tabela_param,
   booktabs = TRUE,
   format = "latex",
-  col.names = c("Parametr modelu", "Oszacowanie ($\\widehat{\\beta}$)", "$\\exp(\\widehat{\\beta})$"),
+  col.names = c("Parametr modelu", "Oszacowanie ($\\widehat{\\lambda}$)", "$\\exp(\\widehat{\\lambda})$"),
   caption = "Oszacowania parametrów wybranego modelu log-liniowego $[12\\ 13]$ uzyskane za pomocą funkcji glm()",
   escape = FALSE) %>%
   kable_styling(latex_options = "HOLD_position")
@@ -1203,11 +1204,8 @@ kable(
 
 Na podstawie uzyskanych wyników z 14. oraz 15. można zauważyć, że oszacowane liczności oczekiwane $\hat{m}_{ijk}$ w tabeli 15. są bardzo zbliżone do liczności obserwowanych $y_{ijk}$ we wszystkich ośmiu komórkach tabeli kontyngencji (maksymalna różnica nie przekracza 9 obserwacji). Oznacza to dobre dopasowanie do danych.
 
-
-
 W przypadku oszacowań parametrów modelu (tabela 14.) wyraz wolny odpowiada logarytmowi oczekiwanej liczności dla grupy (`Zgon = 0, kobieta, niskie`), dla której oczekiwana liczba obserwacji wynosi $\exp(4,9143) \approx 136{,}23$.
 
-Wśród osób, które przeżyły próbę samobójczą, oczekiwana liczba mężczyzn jest niższa niż oczekiwana liczba kobiet ($\exp(-0,2915) \approx 0,7471$), natomiast liczba osób z wykształceniem wysokim jest ponad trzykrotnie większa niż z wykształceniem niskim ($\exp(1,2358) \approx 3,4412$). W grupie kobiet o niskim wykształceniu oczekiwana liczba zgonów jest ponad trzykrotnie wyższa niż liczba przeżyć ($\exp(1{,}1509) \approx 3{,}1609$).
 
 Wartości $\hat{p}_{ijk}$ z tabeli 15. określają oszacowania prawdopodobieństw odpowiedniej kombinacji odpowiedzi wszystkich trzech badanych cech w populacji. Największy udział w badanej próbie stanowią mężczyźni o niskim poziomie wykształcenia, których próba zakończyła się zgonem ($\hat{p} = 0,2115$), kobiety o wysokim wykształceniu, które przeżyły ($\hat{p} = 0,2051$), oraz kobiety o niskim wykształceniu, które zmarły ($\hat{p} = 0,1884$). Najrzadziej występującą kombinacją w badanej grupie są mężczyźni o niskim poziomie wykształcenia, którzy przeżyli próbę samobójczą ($\hat{p} = 0,0445$).
 
@@ -1448,9 +1446,8 @@ ramka.1 <- rbind(
 )
 ```
 
-Wyniki analizy korespondencji przedstawiono na poiższym wykresie.
 
-```{r fig.cap="Analiza korespondencji zmiennych Plec-Miasto oraz Metoda"}
+```{r fig.cap="\\label{fig:wyk_korenspondecja} Analiza korespondencji zmiennych Plec-Miasto oraz Metoda"}
 ggplot(ramka.1, aes(x = x, y = y)) +
   geom_point(aes(color = zmienna, size = size)) +
   geom_text(
@@ -1481,7 +1478,8 @@ ggplot(ramka.1, aes(x = x, y = y)) +
     plot.title = element_text(size = 11)
   )
 ```
-Na Wykresie 11. można zauważyć pewne powiązania między kategoriami analizowanych zmiennych. Kategorie `kobieta_Wieś` i `pestycyd` oraz `mężczyzna_Wieś` i `powieszenie` znajdują się blisko siebie, co może wskazywać na ich współwystępowanie. Kategoria `skok` jest wyraźnie oddalona od pozostałych punktów, co wskazuje na odmienny profil tej kategorii. Należy jednak uwzględnić jej niewielką liczebność, która może wpływać na jej położenie na wykresie.
+
+Wyniki analizy korespondencji przedstawiono na wykresie \ref{fig:wyk_korenspondecja}. Można zauważyć pewne powiązania między kategoriami analizowanych zmiennych. Kategorie `kobieta_Wieś` i `pestycyd` oraz `mężczyzna_Wieś` i `powieszenie` znajdują się blisko siebie, co może wskazywać na ich współwystępowanie. Kategoria `skok` jest wyraźnie oddalona od pozostałych punktów, co wskazuje na odmienny profil tej kategorii. Należy jednak uwzględnić jej niewielką liczebność, która może wpływać na jej położenie na wykresie.
 
 \newpage
 
