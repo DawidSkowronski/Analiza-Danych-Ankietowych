@@ -229,7 +229,7 @@ Zmienna `Wyksztalcenie` ma charakter porządkowy, ponieważ jej kategorie można
 
 # Lista 2
 
-Lista polega na przedstawieniu liczebności i częstości występowania poszczególnych kategorii zmiennych nominalnych i porządkowych, zilustrowaniu ich na wykresach oraz analizie zależności między parami zmiennych za pomocą wykresów mozaikowych. Dodatkowo należy wyznaczyć 95-procentowy przedział ufności dla prawdopodobieństwa sukcesu wybranej zmiennej binarnej.
+Lista polega na przedstawieniu liczebności i częstości występowania poszczególnych kategorii zmiennych nominalnych i porządkowych, zilustrowaniu ich na wykresach oraz analizie zależności między parami zmiennych za pomocą wykresów mozaikowych. Dodatkowo należy wyznaczyć realizację 95-procentowego przedziału ufności dla prawdopodobieństwa sukcesu wybranej zmiennej binarnej.
 
 ## Zadanie 1
 
@@ -1480,7 +1480,7 @@ ggplot(ramka.1, aes(x = x, y = y)) +
   )
 ```
 
-Wyniki analizy korespondencji przedstawiono na wykresie \ref{fig:wyk_korenspondecja}. Można zauważyć pewne powiązania między kategoriami analizowanych zmiennych. Kategorie `kobieta_Wieś` i `pestycyd` oraz `mężczyzna_Wieś` i `powieszenie` znajdują się blisko siebie, co może wskazywać na ich współwystępowanie. Kategoria `skok` jest wyraźnie oddalona od pozostałych punktów, co wskazuje na odmienny profil tej kategorii. Należy jednak uwzględnić jej niewielką liczebność, która może wpływać na jej położenie na wykresie.
+Wyniki analizy korespondencji przedstawiono na Wykresie \ref{fig:wyk_korenspondecja}. Można zauważyć pewne powiązania między kategoriami analizowanych zmiennych. Kategorie `kobieta_Wieś` i `pestycyd` oraz `mężczyzna_Wieś` i `powieszenie` znajdują się blisko siebie, co może wskazywać na ich współwystępowanie. Kategoria `skok` jest wyraźnie oddalona od pozostałych punktów, co wskazuje na odmienny profil tej kategorii. Należy jednak uwzględnić jej niewielką liczebność, która może wpływać na jej położenie na wykresie.
 
 \newpage
 
