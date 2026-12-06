@@ -2,7 +2,7 @@
 title: "Raport"
 author: "Wiktor Niedźwiedzki, Dawid Skowroński"
 classoption: a4paper, 12pt
-date: "33 grudnia 2026 Anno Domini"
+date: "6 grudnia 2026 Anno Domini"
 geometry: top=2.5cm, bottom=2.5cm, left=2cm, right=2cm
 output: 
   pdf_document:
@@ -35,7 +35,7 @@ knitr::opts_chunk$set(
   fig.height = 3.5,
   echo = FALSE, # important
   warning = FALSE,
-  cache = TRUE
+  cache = FALSE
 )
 
 # ZMNIEJSZENIE FONTÓW GLOBALNIE
@@ -210,14 +210,14 @@ kable(
 
 Źródło: Opracowanie własne na podstawie zbioru danych `SuicideChina` z pakietu `Stat2Data` oraz opis danych w pakiecie.
 
-Zmienna `Wyksztalcenie` ma charakter porządkowy, ponieważ jej kategorie można uporządkować od najniższego do najwyższego poziomu wykształcenia: `niepismienny`, `podstawowe`, `średnie`, `wyższe`. Zmienne `Plec`, `Zawod` i `Metoda` są zmiennymi nominalnymi. Zmienna `Wiek` jest zmienną ilościową dyskretną.
+Zmienna `Wyksztalcenie` ma charakter porządkowy, ponieważ jej kategorie można uporządkować od najniższego do najwyższego poziomu wykształcenia: `niepiśmienny`, `podstawowe`, `średnie`, `wyższe`. Zmienne `Plec`, `Zawod` i `Metoda` są zmiennymi nominalnymi. Zmienna `Wiek` jest zmienną ilościową dyskretną.
 
-- `Hospitalizowany` - określa, czy osoba w wyniku próby samobójczej została hospitalizowana (1), czy nie (0).
+- `Hospitalizowano` - określa, czy osoba w wyniku próby samobójczej została hospitalizowana (1), czy nie (0).
 - `Zgon` - określa, czy próba samobójcza zakończyła się zgonem osoby (1), czy przeżyła ona próbę (0).
 - `Miasto` - określa miejsce zamieszkania osoby: miasto (1) lub wieś (0).
 - `Plec` - określa płeć osoby: kobieta lub mężczyzna.
 - `Wiek` - określa wiek osoby wyrażony w pełnych latach.
-- `Wyksztalcenie` - określa najwyższy uzyskany poziom wykształcenia osoby. Wyróżniono następujące kategorie: `niepismienny`, `podstawowe`, `średnie` oraz `wyższe`.
+- `Wyksztalcenie` - określa najwyższy uzyskany poziom wykształcenia osoby. Wyróżniono następujące kategorie: `niepiśmienny`, `podstawowe`, `średnie` oraz `wyższe`.
 - `Zawod` - określa kategorię zawodową osoby. Wyróżniono następujące kategorie: handel i usługi, rolnictwo, gospodarstwo domowe (osoby zajmujące się prowadzeniem domu, np. gospodynie domowe), wolny zawód (np. lekarz, prawnik), emeryt, uczeń/student, bezrobotny oraz robotnik.
 - `Metoda` - określa metodę podjęcia próby samobójczej. Wyróżniono następujące kategorie:
   - `podcięcie` - podcięcie żył;
@@ -265,7 +265,7 @@ kable(
 
 Z danych przedstawionych w Tabeli 2. wynika, że struktura badanej zbiorowości pod względem płci jest zbliżona. Zaobserwowano niewielką przewagę kobiet nad mężczyznami.
 
-W poniższej tabeli przedstawiono liczebności i częstości poszczególnych kategorii zmiennej `Zawod`, obrazujące strukturę badanej zbiorowości według wykonywanego zawodu.
+W Tabeli 3. przedstawiono liczebności i częstości poszczególnych kategorii zmiennej `Zawod`, obrazujące strukturę badanej zbiorowości według wykonywanego zawodu.
 
 ```{r}
 kable(tabela_licznosci_czestosc(SuicideChina$Zawod), caption = "Liczność i częstość dla zmiennej Zawod")
@@ -274,7 +274,7 @@ kable(tabela_licznosci_czestosc(SuicideChina$Zawod), caption = "Liczność i cz�
 
 Z danych przedstawionych w Tabeli 3. wynika, że struktura zawodowa badanej zbiorowości jest wyraźnie zdominowana przez kategorię `rolnictwo`, która obejmuje 84,60% obserwacji. Drugą najliczniejszą kategorią jest `gospodarstwo domowe`, stanowiąca 10,45% ogółu. Łącznie obie kategorie skupiają 95,05% badanej zbiorowości. Pozostałe kategorie zawodowe mają niewielki udział, nieprzekraczający 2% każda.
 
-W poniższej tabeli przedstawiono liczebności i częstości poszczególnych kategorii zmiennej `Metoda`, obrazujące strukturę badanej zbiorowości według zastosowanej metody.
+W Tabeli 4. przedstawiono liczebności i częstości poszczególnych kategorii zmiennej `Metoda`, obrazujące strukturę badanej zbiorowości według zastosowanej metody.
 
 ```{r}
 kable(tabela_licznosci_czestosc(SuicideChina$Metoda), caption = "Liczność i częstość dla zmiennej Metoda")
@@ -283,7 +283,7 @@ kable(tabela_licznosci_czestosc(SuicideChina$Metoda), caption = "Liczność i cz
 
 Z danych przedstawionych w Tabeli 4. wynika, że zdecydowana większość prób samobójczych została dokonana z użyciem pestycydów (71,92%). Drugą najczęściej występującą metodą było powieszenie (18,33%), a trzecią - zastosowanie trucizny innej niż pestycydy (7,00%). Pozostałe kategorie charakteryzują się niewielkim udziałem, nieprzekraczającym 2% każda.
 
-W poniższej tabeli przedstawiono liczebności i częstości poszczególnych kategorii zmiennej `Wyksztalcenie`, obrazujące strukturę badanej zbiorowości pod względem poziomu wykształcenia.
+W Tabeli 5. przedstawiono liczebności i częstości poszczególnych kategorii zmiennej `Wyksztalcenie`, obrazujące strukturę badanej zbiorowości pod względem poziomu wykształcenia.
 
 ```{r}
 kable(tabela_licznosci_czestosc(SuicideChina$Wyksztalcenie), caption = "Liczność i częstość dla zmiennej Wyksztalcenie")
@@ -311,30 +311,30 @@ wykres_slupkowy <- function(zmienna) {
 }
 ```
 
-Poniższy wykres przedstawia rozkład liczebności badanej zbiorowości w podziale na kategorie zmiennej `Plec`.
+Wykres \ref{fig:s1} przedstawia rozkład liczebności badanej zbiorowości w podziale na kategorie zmiennej `Plec`.
 
-```{r fig.cap="Liczności płci"}
+```{r fig.cap="\\label{fig:s1}Liczności płci"}
 wykres_slupkowy(SuicideChina$Plec)
 ```
 Źródło: Opracowanie własne.
 
-Poniższy wykres przedstawia rozkład liczebności badanej zbiorowości w podziale na kategorie zmiennej `Zawod`.
+Wykres \ref{fig:s2} przedstawia rozkład liczebności badanej zbiorowości w podziale na kategorie zmiennej `Zawod`.
 
-```{r fig.cap="Liczności zawodów"}
+```{r fig.cap="\\label{fig:s2}Liczności zawodów"}
 wykres_slupkowy(SuicideChina$Zawod)
 ```
 Źródło: Opracowanie własne.
 
-Poniższy wykres przedstawia rozkład liczebności badanej zbiorowości w podziale na kategorie zmiennej `Metoda`.
+Wykres \ref{fig:s3} przedstawia rozkład liczebności badanej zbiorowości w podziale na kategorie zmiennej `Metoda`.
 
-```{r fig.cap="Liczności metod"}
+```{r fig.cap="\\label{fig:s3}Liczności metod"}
 wykres_slupkowy(SuicideChina$Metoda)
 ```
 Źródło: Opracowanie własne.
 
-Poniższy wykres przedstawia rozkład liczebności badanej zbiorowości w podziale na kategorie zmiennej `Wyksztalcenie`.
+Wykres \ref{fig:s4} przedstawia rozkład liczebności badanej zbiorowości w podziale na kategorie zmiennej `Wyksztalcenie`.
 
-```{r fig.cap="Liczności wykształcenia"}
+```{r fig.cap="\\label{fig:s4}Liczności wykształcenia"}
 wykres_slupkowy(SuicideChina$Wyksztalcenie)
 ```
 Źródło: Opracowanie własne.
@@ -356,38 +356,38 @@ wykres_mozaikowy <- function(zmienna1, zmienna2, angle = 45, position = "bottom"
 }
 ```
 
-Poniższy wykres przedstawia zależność między kategoriami zmiennych `Plec` oraz `Zawod` z uwzględnieniem liczebności poszczególnych kombinacji tych kategorii.
+Wykres \ref{fig:m1} przedstawia zależność między kategoriami zmiennych `Plec` oraz `Zawod` z uwzględnieniem liczebności poszczególnych kombinacji tych kategorii.
 
-```{r fig.cap = "Zależność między płcią a kategorią zawodową"}
+```{r fig.cap = "\\label{fig:m1}Zależność między płcią a kategorią zawodową"}
 wykres_mozaikowy(SuicideChina$Plec, SuicideChina$Zawod, angle = 0)
 ```
 Źródło: Opracowanie własne.
 
 Z Wykresu 5. wynika, że kategoria `rolnictwo` dominuje zarówno wśród kobiet, jak i mężczyzn, przy czym jej udział jest większy w grupie mężczyzn. Udział pozostałych kategorii jest stosunkowo niewielki, co utrudnia ich szczegółową analizę wizualną. Łączny udział kategorii `Rolnictwo` i `gospodarstwo domowe` jest zbliżony w obu grupach, jednak wśród kobiet częściej występuje kategoria `gospodarstwo domowe`.
 
-Poniższy wykres przedstawia zależność między kategoriami zmiennych `Plec` oraz `Metoda` z uwzględnieniem liczebności poszczególnych kombinacji tych kategorii.
+Wykres \ref{fig:m2} przedstawia zależność między kategoriami zmiennych `Plec` oraz `Metoda` z uwzględnieniem liczebności poszczególnych kombinacji tych kategorii.
 
-```{r fig.cap="Zależność między płcią a zastosowaną metodą"}
+```{r fig.cap="\\label{fig:m2}Zależność między płcią a zastosowaną metodą"}
 wykres_mozaikowy(SuicideChina$Plec, SuicideChina$Metoda, angle = 0)
 ```
 Źródło: Opracowanie własne.
 
 Z Wykresu 6. wynika, że kategoria `pestycyd` dominuje zarówno wśród kobiet, jak i mężczyzn. Podobnie jak w przypadku poprzedniego wykresu, niewielka liczebność pozostałych kategorii utrudnia ich szczegółową analizę wizualną. Można jednak zauważyć, że wśród kobiet częściej występuje kategoria `inna trucizna`, natomiast wśród mężczyzn większy udział ma kategoria `powieszenie`. Z kolei kategoria `pestycyd` stanowi większy odsetek wśród kobiet niż wśród mężczyzn. Łączny udział trzech najczęściej występujących kategorii - `pestycyd`, `powieszenie` i `inna trucizna` - jest zbliżony w obu grupach.
 
-Poniższy wykres przedstawia zależność między kategoriami zmiennych `Plec` oraz `Wyksztalcenie` z uwzględnieniem liczebności poszczególnych kombinacji tych kategorii.
+Wykres \ref{fig:m3} przedstawia zależność między kategoriami zmiennych `Plec` oraz `Wyksztalcenie` z uwzględnieniem liczebności poszczególnych kombinacji tych kategorii.
 
-```{r fig.cap="Zależność między płcią a wykształceniem"}
+```{r fig.cap="\\label{fig:m3}Zależność między płcią a wykształceniem"}
 wykres_mozaikowy(SuicideChina$Plec, SuicideChina$Wyksztalcenie, angle = 0)
 ```
 Źródło: Opracowanie własne.
 
 Z Wykresu 7. wynika, że rozkład poziomu wykształcenia jest zbliżony wśród kobiet i mężczyzn. Można zauważyć niewielki większy udział kobiet w kategoriach `niepiśmienny` oraz `średnie`.
 
-Poniższy wykres przedstawia zależność między kategoriami zmiennych `Zawod` oraz `Metoda` z uwzględnieniem liczebności poszczególnych kombinacji tych kategorii.
+Wykres \ref{fig:m4} przedstawia zależność między kategoriami zmiennych `Zawod` oraz `Metoda` z uwzględnieniem liczebności poszczególnych kombinacji tych kategorii.
 
 Ze względu na dużą liczbę kategorii zmiennej `Zawod` z wykresu wyłączono kategorie `emeryt` (1) oraz `robotnik` (6), których liczebności były niewielkie.
 
-```{r fig.cap="Zależność między kategorią zawodową a zastosowaną metodą"}
+```{r fig.cap="\\label{fig:m4}Zależność między kategorią zawodową a zastosowaną metodą"}
 wykres_mozaikowy(
   SuicideChina$Zawod[!SuicideChina$Zawod %in% c("emeryt", "robotnik")],
   SuicideChina$Metoda[!SuicideChina$Zawod %in% c("emeryt", "robotnik")],
@@ -399,9 +399,9 @@ wykres_mozaikowy(
 
 Z Wykresu 8. wynika, że kategoria `pestycyd` była najczęściej występującą metodą we wszystkich analizowanych kategoriach zmiennej `Zawod`. Jej udział był stosunkowo podobny między poszczególnymi grupami, z wyjątkiem osób bezrobotnych, wśród których częściej występowały również kategorie `inna trucizna` oraz `skok`. Kategorie `uczeń/student` oraz `bezrobotny` charakteryzowały się także większym udziałem metody `podcięcie`. Z kolei wśród osób należących do kategorii `handel/usługi` oraz `gospodarstwo domowe` rzadziej występowały metody o niewielkiej liczebności, takie jak `podcięcie` i `utonięcie`.
 
-Poniższy wykres przedstawia zależność między kategoriami zmiennych `Zawod` oraz `Wyksztalcenie` z uwzględnieniem liczebności poszczególnych kombinacji tych kategorii. Podobnie z wykresu wyłączono kategorie `emeryt` (1) oraz `robotnik` (6).
+Wykres \ref{fig:m5} przedstawia zależność między kategoriami zmiennych `Zawod` oraz `Wyksztalcenie` z uwzględnieniem liczebności poszczególnych kombinacji tych kategorii. Podobnie z wykresu wyłączono kategorie `emeryt` (1) oraz `robotnik` (6).
 
-```{r fig.cap="Zależność między kategorią zawodową a wykształceniem"}
+```{r fig.cap="\\label{fig:m5}Zależność między kategorią zawodową a wykształceniem"}
 wykres_mozaikowy(
   SuicideChina$Zawod[!SuicideChina$Zawod %in% c("emeryt", "robotnik")],
   SuicideChina$Wyksztalcenie[!SuicideChina$Zawod %in% c("emeryt", "robotnik")],
@@ -415,9 +415,9 @@ Z Wykresu 9. wynika, że rozkład poziomu wykształcenia w kategoriach `rolnictw
 
 Należy podkreślić, że analizowane dane dotyczą osób, które podjęły próbę samobójczą, i nie są reprezentatywne dla ogółu populacji. W związku z tym zaobserwowanych zależności nie należy bezpośrednio uogólniać na całą populację.
 
-Poniższy wykres przedstawia zależność między kategoriami zmiennych `Metoda` oraz `Wyksztalcenie` z uwzględnieniem liczebności poszczególnych kombinacji tych kategorii.
+Wykres \ref{fig:m6} przedstawia zależność między kategoriami zmiennych `Metoda` oraz `Wyksztalcenie` z uwzględnieniem liczebności poszczególnych kombinacji tych kategorii.
 
-```{r fig.cap="Zależność między zastosowaną metodą a wykształceniem"}
+```{r fig.cap="\\label{fig:m6}Zależność między zastosowaną metodą a wykształceniem"}
 wykres_mozaikowy(SuicideChina$Metoda, SuicideChina$Wyksztalcenie)
 ```
 Źródło: Opracowanie własne.
@@ -428,7 +428,7 @@ Należy podkreślić, że przedstawiona analiza ma charakter opisowy i dotyczy w
 
 ## Zadanie 2
 
-Celem zadania jest wyznaczenie realizacja 95-procentowego przedziału ufności dla prawdopodobieństwa wystąpienia jednej z dwóch wartości (sukcesu) wybranej zmiennej binarnej.
+Celem zadania jest wyznaczenie realizacji 95-procentowego przedziału ufności dla prawdopodobieństwa wystąpienia jednej z dwóch wartości (sukcesu) wybranej zmiennej binarnej.
 
 Na podstawie przeprowadzonych symulacji stwierdzono, że dla liczności próby odpowiadającej analizowanemu zbiorowi danych metoda Cloppera-Pearsona zapewnia najwyższe prawdopodobieństwo pokrycia oraz najwęższe przedziały ufności. W związku z tym metodę tę wykorzystano w dalszej analizie.
 
@@ -529,13 +529,14 @@ kable(
   escape = FALSE
 )
 ```
-gdzie:
 
-$\hat{p}$ - estymator NW prawdopodobieństwa sukcesu
+Wyniki przedstawiono w Tabeli 6., gdzie:
 
-$L_{CP}$ - realizacja dolnej granicy 95%-owego przedziału ufności metodą Cloppera-Pearsona
+$\hat{p}$ - estymator NW prawdopodobieństwa sukcesu,
 
-$U_{CP}$ - realizacja górnej granicy 95%-owego przedziału ufności metodą Cloppera-Pearsona
+$L_{CP}$ - realizacja dolnej granicy 95%-owego przedziału ufności metodą Cloppera-Pearsona,
+
+$U_{CP}$ - realizacja górnej granicy 95%-owego przedziału ufności metodą Cloppera-Pearsona.
 
 \newpage
 
@@ -642,7 +643,7 @@ H_1:p\neq 0,5
 $$
 gdzie p oznacza prawdopodobieństwo hospitalizacji w wyniku próby samobójczej.
 
-Do weryfikacji hipotez zastosowano dokładny test dwumianowy (dwustronny) na poziomie istotności $\alpha = 0.05$. Przyjęcie hipotezy zerowej jako punktu odniesienia pozwala sprawdzić, czy częstość hospitalizacji istotnie odbiega od połowy wszystkich odnotowanych przypadków (bo czemu by nie).
+Do weryfikacji hipotez zastosowano dokładny test dwumianowy (dwustronny) na poziomie istotności $\alpha = 0.05$. Przyjęcie hipotezy zerowej jako punktu odniesienia pozwala sprawdzić, czy częstość hospitalizacji istotnie odbiega od połowy wszystkich odnotowanych przypadków.
 
 ```{r}
 x <- sum(SuicideChina$Hospitalizowano)
@@ -668,7 +669,7 @@ $$
 H_1:p_K\neq p_M
 $$
 
-gdzie $p_K$ -- prawdopodobieństwo zgonu wśród kobiet oraz $p_M$ - prawdopodobieństwo zgonu wśród mężczyzn.
+gdzie $p_K$ - prawdopodobieństwo zgonu wśród kobiet oraz $p_M$ - prawdopodobieństwo zgonu wśród mężczyzn.
 
 Do weryfikacji hipotez zastosowano asymptotyczny test równości dwóch proporcji, oparty na statystyce o rozkładzie asymptotycznie chi-kwadrat z jednym stopniem swobody przy prawdziwości hipotezy zerowej. Test przeprowadzono na poziomie istotności $\alpha = 0.05$.
 
@@ -687,7 +688,7 @@ test <- prop.test(
 )
 ```
 
-Wartość realizacji statystyki chi-kwadrat wynosi 23,337. Przy poziomie istotności $\alpha = 0.05$ i jednym stopniu swobody wartość krytyczna rozkładu chi-kwadrat wynosi 3,841. Ponieważ wartość statystyki testowej jest większa od wartości krytycznej, odrzucamy hipotezę zerową na rzecz hipotezy alternatywnej. Oznacza to, że badane proporcje różnią się istotnie statystycznie. Dodatknowo wartość p-value jest mniejsza niż 0,001, a więc jest niższa od przyjętego poziomu istotności $\alpha=0,05$. W związku z tym istnija podstawy do odrzucenia hipotezy zerową na rzecz hipotezy alternatywnej. Oznacza to, że istnieją statystycznie istotne podstawy do stwierdzenia, że prawdopodobieństwo zgonu różni się między kobietami a mężczyznami.
+Wartość realizacji statystyki chi-kwadrat wynosi 23,337. Przy poziomie istotności $\alpha = 0.05$ i jednym stopniu swobody wartość krytyczna rozkładu chi-kwadrat wynosi 3,841. Ponieważ wartość statystyki testowej jest większa od wartości krytycznej, odrzucamy hipotezę zerową na rzecz hipotezy alternatywnej. Oznacza to, że badane proporcje różnią się istotnie statystycznie. Dodatkowo wartość p-value jest mniejsza niż 0,001, a więc jest niższa od przyjętego poziomu istotności $\alpha=0,05$. W związku z tym istnieją podstawy do odrzucenia hipotezy zerową na rzecz hipotezy alternatywnej. Oznacza to, że istnieją statystycznie istotne podstawy do stwierdzenia, że prawdopodobieństwo zgonu różni się między kobietami a mężczyznami.
 
 \newpage
 # Lista 4
@@ -696,7 +697,7 @@ Lista polega na napisaniu funkcji realizującej test Cressie’a-Reada, a nastę
 
 ## Zadanie 1
 
-Zadanie polega na  napisaniu funkcji, która przyjmuje macierz tabeli kontyngencji oraz parametr $\lambda$, a następnie oblicza statystykę testową $I^\lambda$ i odpowiadającą jej wartość p-value. Ponieważ w części raportowej nie powinny znajdować się fragmenty kodu, a istotą zadania jest jego implementacja, kod funkcji zamieszczono w Dodatku A na końcu raportu.
+Zadanie polega na  napisaniu funkcji, która przyjmuje macierz tabeli kontyngencji oraz parametr $\lambda$, a następnie oblicza statystykę testową $I^\lambda$ i odpowiadającą jej wartość p-value. Implementacja kodu funkcji została umieszczona w Dodatku A na końcu raportu.
 
 Wartość statystyki dla $\lambda = 1$ została obliczona przez jednego z autorów podczas zajęć laboratoryjnych na tablicy. Natomiast dla $\lambda = 0$ wyznaczono granicę statystyki przy $\lambda \to 0$. Korzystając z reguły de L'Hospitala, otrzymujemy statystykę $G^2$, znaną jako statystyka testu ilorazu wiarygodności.
 
@@ -925,9 +926,9 @@ kable(
   ))
 ```
 
-Z Tabel 10. i 11. wynika, że zarówno w grupie kobiet, jak i mężczyzn oszacowane prawdopodobieństwo zgonu jest wyższe wśród osób z niskim poziomem wykształcenia niż wśród osób z wysokim poziomem wykształcenia. Oznacza to, że kierunek obserwowanej zależności pozostaje niezmienny niezależnie od płci.
+Z Tabel 10. i 11. wynika, że zarówno w grupie kobiet, jak i mężczyzn oszacowane prawdopodobieństwo zgonu jest wyższe wśród osób z niskim poziomem wykształcenia niż wśród osób z wysokim poziomem wykształcenia. Oznacza to, że kierunek obserwowanej zależności pozostaje niezmienny niezależnie od płci. Zatem, paradoks Simpsona nie występuje dla rozważanych danych.
 
-Przyjęto poziom istotności $\alpha = 0,05$. W celu zbadania zależności między poziomem wykształcenia a prawdopodobieństwem zgonu porównano prawdopodobieństwa zgonu w grupach o niskim i wysokim poziomie wykształcenia. Analizę przeprowadzono najpierw dla całej badanej próby, a następnie osobno w grupie kobiet i mężczyzn.
+Przyjęto poziom istotności $\alpha = 0,05$. W celu zbadania występowania różnic między poziomem wykształcenia a prawdopodobieństwem zgonu porównano prawdopodobieństwa zgonu w grupach o niskim i wysokim poziomie wykształcenia z wykorzystaniem asymptotycznego testu do weryfikacji hipotezy zerowej o równości nieznanego prawdopodobieństwa sukcesu w dwóch grupach. Analizę przeprowadzono najpierw dla całej badanej próby, a następnie osobno w grupie kobiet i mężczyzn.
 
 We wszystkich trzech przypadkach uzyskano wartości p-value mniejsze niż 0,001, czyli niższe od przyjętego poziomu istotności. W związku z tym odrzucono hipotezę zerową o równości porównywanych prawdopodobieństw zgonu.
 
@@ -1202,7 +1203,7 @@ kable(
 
 ```
 
-Na podstawie uzyskanych wyników z 14. oraz 15. można zauważyć, że oszacowane liczności oczekiwane $\hat{m}_{ijk}$ w tabeli 15. są bardzo zbliżone do liczności obserwowanych $y_{ijk}$ we wszystkich ośmiu komórkach tabeli kontyngencji (maksymalna różnica nie przekracza 9 obserwacji). Oznacza to dobre dopasowanie do danych.
+Na podstawie uzyskanych wyników z Tabel 14. oraz 15. można zauważyć, że oszacowane liczności oczekiwane $\hat{m}_{ijk}$ w tabeli 15. są bardzo zbliżone do liczności obserwowanych $y_{ijk}$ we wszystkich ośmiu komórkach tabeli kontyngencji (maksymalna różnica nie przekracza 9 obserwacji). Oznacza to dobre dopasowanie do danych.
 
 W przypadku oszacowań parametrów modelu (tabela 14.) wyraz wolny odpowiada logarytmowi oczekiwanej liczności dla grupy (`Zgon = 0, kobieta, niskie`), dla której oczekiwana liczba obserwacji wynosi $\exp(4,9143) \approx 136{,}23$.
 
@@ -1286,7 +1287,7 @@ tabela_kontyngencji <- table(
 test_chi2 <- chisq.test(tabela_kontyngencji, correct = FALSE)
 ```
 
-W poniższej tabeli przedstawiono tabelę kontyngencji zmiennych `Plec` i `Metoda`.
+W Tabeli 16. przedstawiono tabelę kontyngencji zmiennych `Plec` i `Metoda`.
 
 ```{r}
 tabela_kontyngencji <- table(
@@ -1300,7 +1301,7 @@ kable(tabela_kontyngencji, caption = "Tabela kontyngencji zmiennych Metoda i Ple
 
 Dane przedstawione w Tabeli 16. wykorzystano do wyznaczenia odpowiednich miar współzależności. Obliczono próbkowe współczynniki: V-Cramera, T-Czuprowa, $\varphi$, C Pearsona, $\tau$ Goodmana i Kruskala oraz empiryczną korelację odległości. Współczynnik $\tau$ Goodmana i Kruskala wyznaczono na dwa sposoby: za pomocą funkcji zaimplementowanej samodzielnie oraz wbudowanej funkcji z pakietu `DescTools`.
 
-W poniższej tabeli przedstawiono wyniki obliczeń.
+W Tabeli 17. przedstawiono wyniki obliczeń.
 
 ```{r}
 test_chi2 <- chisq.test(tabela_kontyngencji, correct = FALSE)
@@ -1324,7 +1325,6 @@ tau_wbudowana <- GoodmanKruskalTau(SuicideChina$Plec, SuicideChina$Metoda)
 
 dCor <- empiryczna_korelacja_odl(tabela_kontyngencji)
 
-tau_wbudowana <- GoodmanKruskalTau(SuicideChina$Plec, SuicideChina$Metoda)
 
 df <- data.frame(
   Miara = c(
@@ -1358,6 +1358,8 @@ kable(
 )
 ```
 
+Z Tabeli 17. wynika, że zarówno własna implementacja współczynnika $\tilde{\tau}$ Goodmana i Kruskala, jak i funkcja z pakietu `DescTools` zwracają identyczną wartość równą 0,0143.
+
 ## Zadanie 4
 
 Zadanie polega na wyborze dwóch zmiennych ze zbioru danych, z których każda przyjmuje więcej niż trzy kategorie, a następnie przeprowadzeniu analizy korespondencji.
@@ -1365,7 +1367,6 @@ Zadanie polega na wyborze dwóch zmiennych ze zbioru danych, z których każda p
 Do analizy wybrano zmienną `Metoda` oraz zmienną utworzoną przez połączenie kategorii zmiennych `Plec` i `Miasto`. Pozwoliło to uwzględnić jednocześnie płeć i miejsce zamieszkania badanych osób. Analizę korespondencji przeprowadzono w celu zbadania powiązań między kategoriami obu zmiennych.
 
 ```{r}
-tab.1 <- xtabs(Zgon ~ Zawod + Metoda, data = SuicideChina)
 
 R_ <- function(x)
   return(solve(D_r(x)) %*% P(x))
@@ -1423,7 +1424,7 @@ SuicideChina$Plec_Miasto <- interaction(
   sep = "_"
 )
 
-tab.1 <- xtabs(Zgon ~ Plec_Miasto + Metoda, data = SuicideChina)
+tab.1 <- table(SuicideChina$Plec_Miasto, SuicideChina$Metoda)
 
 X <- F_principal(tab.1)
 Y <- G_principal(tab.1)
